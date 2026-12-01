@@ -172,17 +172,17 @@ export default function MembershipForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white selection:bg-amber-400 selection:text-black py-20 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#030712] text-white selection:bg-cyan-400 selection:text-black py-20 px-4 sm:px-6 lg:px-8">
       {/* Background Ambience */}
       <div className="fixed inset-0 technical-grid opacity-15 pointer-events-none" />
-      <div className="fixed top-20 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-amber-500/5 blur-[160px] pointer-events-none" />
+      <div className="fixed top-20 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-cyan-500/5 blur-[160px] pointer-events-none" />
 
       <div className="relative max-w-3xl mx-auto">
         {/* Navigation Breadcrumb */}
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-zinc-400 hover:text-amber-400 transition-colors py-1.5 px-3 bg-white/5 border border-white/10"
+            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-zinc-400 hover:text-cyan-300 transition-colors py-1.5 px-3 bg-white/5 border border-white/10"
           >
             <ArrowLeft className="size-3.5" />
             <span>Back to Portal Home</span>
@@ -191,7 +191,7 @@ export default function MembershipForm() {
 
         {/* Section Header */}
         <div className="border border-white/15 bg-[#060b18] p-6 sm:p-10 mb-8 shadow-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-400 text-black font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-400 text-black font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-4">
             <Rocket className="size-3.5" />
             <span>RECRUITMENT PROTOCOL 2026–2027</span>
           </div>
@@ -206,15 +206,15 @@ export default function MembershipForm() {
 
           <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap gap-4 text-xs font-mono text-zinc-400">
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="size-3.5 text-amber-400" />
+              <ShieldCheck className="size-3.5 text-cyan-400" />
               <span>CUET Students Only</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Radio className="size-3.5 text-amber-400" />
+              <Radio className="size-3.5 text-cyan-400" />
               <span>Instant Confirmation Email</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Cpu className="size-3.5 text-amber-400" />
+              <Cpu className="size-3.5 text-cyan-400" />
               <span>Hands-on Lab Training</span>
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function MembershipForm() {
         <form onSubmit={handleSubmit} className="border border-white/15 bg-[#070c18] p-6 sm:p-10 shadow-2xl space-y-6">
           {/* 1. Personal & Academic Credentials */}
           <div>
-            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400 mb-4 pb-2 border-b border-white/10 flex items-center gap-2">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 mb-4 pb-2 border-b border-white/10 flex items-center gap-2">
               <FileText className="size-3.5" />
               <span>1. Academic Dossier</span>
             </h3>
@@ -239,7 +239,7 @@ export default function MembershipForm() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-mono uppercase text-zinc-400 mb-1.5">
-                  Full Name <span className="text-amber-400">*</span>
+                  Full Name <span className="text-cyan-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -247,13 +247,13 @@ export default function MembershipForm() {
                   placeholder="e.g. Tanvin Ahmed"
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-sans text-white focus:outline-none focus:border-amber-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-sans text-white focus:outline-none focus:border-cyan-400 transition-colors"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-mono uppercase text-zinc-400 mb-1.5">
-                  Student ID <span className="text-amber-400">*</span>
+                  Student ID <span className="text-cyan-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -261,18 +261,18 @@ export default function MembershipForm() {
                   placeholder="e.g. 2104001"
                   value={formData.studentId}
                   onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-mono text-white focus:outline-none focus:border-amber-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-mono text-white focus:outline-none focus:border-cyan-400 transition-colors"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-mono uppercase text-zinc-400 mb-1.5">
-                  Department <span className="text-amber-400">*</span>
+                  Department <span className="text-cyan-400">*</span>
                 </label>
                 <select
                   value={formData.department}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-zinc-900 border border-white/20 text-sm font-sans text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3.5 py-2.5 bg-zinc-900 border border-white/20 text-sm font-sans text-white focus:outline-none focus:border-cyan-400"
                 >
                   {departments.map((dept) => (
                     <option key={dept} value={dept}>
@@ -284,7 +284,7 @@ export default function MembershipForm() {
 
               <div>
                 <label className="block text-xs font-mono uppercase text-zinc-400 mb-1.5">
-                  Academic Batch <span className="text-amber-400">*</span>
+                  Academic Batch <span className="text-cyan-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -292,7 +292,7 @@ export default function MembershipForm() {
                   placeholder="e.g. 23 or 24"
                   value={formData.batch}
                   onChange={(e) => setFormData({ ...formData, batch: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-mono text-white focus:outline-none focus:border-amber-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-mono text-white focus:outline-none focus:border-cyan-400 transition-colors"
                 />
               </div>
             </div>
@@ -300,7 +300,7 @@ export default function MembershipForm() {
 
           {/* 2. Contact Communication Channels */}
           <div className="pt-4">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400 mb-4 pb-2 border-b border-white/10 flex items-center gap-2">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 mb-4 pb-2 border-b border-white/10 flex items-center gap-2">
               <Radio className="size-3.5" />
               <span>2. Communication Channels</span>
             </h3>
@@ -308,7 +308,7 @@ export default function MembershipForm() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-mono uppercase text-zinc-400 mb-1.5">
-                  Email Address <span className="text-amber-400">*</span>
+                  Email Address <span className="text-cyan-400">*</span>
                 </label>
                 <input
                   type="email"
@@ -316,7 +316,7 @@ export default function MembershipForm() {
                   placeholder="u2104001@student.cuet.ac.bd"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-mono text-white focus:outline-none focus:border-amber-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-mono text-white focus:outline-none focus:border-cyan-400 transition-colors"
                 />
                 <span className="text-[10px] text-zinc-500 font-mono block mt-1">
                   Confirmation letter will be automatically dispatched here.
@@ -325,7 +325,7 @@ export default function MembershipForm() {
 
               <div>
                 <label className="block text-xs font-mono uppercase text-zinc-400 mb-1.5">
-                  WhatsApp / Phone <span className="text-amber-400">*</span>
+                  WhatsApp / Phone <span className="text-cyan-400">*</span>
                 </label>
                 <input
                   type="tel"
@@ -333,7 +333,7 @@ export default function MembershipForm() {
                   placeholder="+8801XXXXXXXXX"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-mono text-white focus:outline-none focus:border-amber-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-mono text-white focus:outline-none focus:border-cyan-400 transition-colors"
                 />
               </div>
             </div>
@@ -341,7 +341,7 @@ export default function MembershipForm() {
 
           {/* 3. Subteam Domain Selection */}
           <div className="pt-4">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400 mb-4 pb-2 border-b border-white/10 flex items-center gap-2">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 mb-4 pb-2 border-b border-white/10 flex items-center gap-2">
               <Compass className="size-3.5" />
               <span>3. Primary Subteam Preference</span>
             </h3>
@@ -352,7 +352,7 @@ export default function MembershipForm() {
                   key={team.name}
                   className={`flex items-start gap-3 p-3.5 border transition-all cursor-pointer ${
                     formData.subteam === team.name
-                      ? "bg-amber-400/10 border-amber-400 text-white"
+                      ? "bg-cyan-400/10 border-cyan-400 text-white"
                       : "bg-black/40 border-white/10 text-zinc-300 hover:border-white/30"
                   }`}
                 >
@@ -362,7 +362,7 @@ export default function MembershipForm() {
                     value={team.name}
                     checked={formData.subteam === team.name}
                     onChange={(e) => setFormData({ ...formData, subteam: e.target.value })}
-                    className="mt-1 accent-amber-400"
+                    className="mt-1 accent-cyan-400"
                   />
                   <div>
                     <span className="font-heading font-black text-sm uppercase block text-white">
@@ -379,7 +379,7 @@ export default function MembershipForm() {
 
           {/* 4. Skills & Statement */}
           <div className="pt-4">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400 mb-4 pb-2 border-b border-white/10 flex items-center gap-2">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 mb-4 pb-2 border-b border-white/10 flex items-center gap-2">
               <Cpu className="size-3.5" />
               <span>4. Technical Background & Motivation</span>
             </h3>
@@ -394,7 +394,7 @@ export default function MembershipForm() {
                   placeholder="e.g. C/C++, Python, SolidWorks, Altium/EasyEDA, Arduino, OpenCV, React, Drone Piloting, 3D Printing..."
                   value={formData.skills}
                   onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-sans text-white focus:outline-none focus:border-amber-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-sans text-white focus:outline-none focus:border-cyan-400 transition-colors"
                 />
               </div>
 
@@ -407,7 +407,7 @@ export default function MembershipForm() {
                   placeholder="Describe your passion for space, rocketry, or robotics and what you hope to build or accomplish with our research teams..."
                   value={formData.motivation}
                   onChange={(e) => setFormData({ ...formData, motivation: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-sans text-white focus:outline-none focus:border-amber-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-black/60 border border-white/20 text-sm font-sans text-white focus:outline-none focus:border-cyan-400 transition-colors"
                 />
               </div>
             </div>
@@ -422,7 +422,7 @@ export default function MembershipForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full sm:w-auto px-8 py-3.5 bg-amber-400 hover:bg-white text-black font-mono text-xs font-black uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
+              className="w-full sm:w-auto px-8 py-3.5 bg-cyan-400 hover:bg-white text-black font-mono text-xs font-black uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
             >
               {isSubmitting ? (
                 <span>Transmitting Dossier...</span>

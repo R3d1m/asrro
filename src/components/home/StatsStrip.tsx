@@ -47,7 +47,7 @@ export default function StatsStrip() {
         {stats.map((s, idx) => {
           const valueColor =
             s.accent === "amber"
-              ? "text-amber-800"
+              ? "text-cyan-800"
               : s.accent === "cyan"
               ? "text-sky-700"
               : "text-black";

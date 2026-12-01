@@ -123,7 +123,7 @@ export async function sendMembershipConfirmationEmail(applicant: ApplicantEmailD
         .card-row { margin-bottom: 6px; }
         .card-label { color: #94a3b8; text-transform: uppercase; font-size: 11px; }
         .card-value { color: #06b6d4; font-weight: bold; }
-        .steps { background-color: #0c1824; border-left: 3px solid #06b6d4; padding: 16px; margin: 24px 0; border-radius: 4px; font-size: 13px; }
+        .steps { background-color: #0c1824; border: 1px solid #164e63; padding: 16px; margin: 24px 0; border-radius: 4px; font-size: 13px; }
         .steps-title { color: #06b6d4; font-weight: bold; margin-bottom: 8px; font-family: monospace; text-transform: uppercase; }
         .footer { padding: 24px; text-align: center; font-size: 12px; color: #64748b; font-family: monospace; border-top: 1px solid #1e293b; }
         .footer-link { color: #06b6d4; text-decoration: none; font-weight: bold; }
@@ -234,7 +234,7 @@ export async function sendDecisionEmail(options: DecisionEmailOptions): Promise<
         .card-row { margin-bottom: 6px; }
         .card-label { color: #94a3b8; text-transform: uppercase; font-size: 11px; }
         .card-value { color: ${isApproved ? "#06b6d4" : "#cbd5e1"}; font-weight: bold; }
-        .custom-body { background-color: #0c1824; border-left: 3px solid ${isApproved ? "#06b6d4" : "#94a3b8"}; padding: 16px; border-radius: 4px; font-size: 13px; color: #f1f5f9; white-space: pre-wrap; line-height: 1.6; }
+        .custom-body { background-color: #0c1824; border: 1px solid ${isApproved ? "#164e63" : "#334155"}; padding: 16px; border-radius: 4px; font-size: 13px; color: #f1f5f9; white-space: pre-wrap; line-height: 1.6; }
         .footer { padding: 20px; text-align: center; font-size: 11px; color: #64748b; font-family: monospace; border-top: 1px solid #1e293b; }
         .footer-link { color: #06b6d4; text-decoration: none; font-weight: bold; }
       </style>

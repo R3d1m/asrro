@@ -1,8 +1,6 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { allProjectsList } from "@/data/projectsData";
 
 interface ProjectSwitcherProps {
@@ -18,70 +16,58 @@ export default function ProjectSwitcher({ currentSlug, theme = "light" }: Projec
   const isDark = theme === "dark" || theme === "tactical";
 
   return (
-    <section className={`py-12 px-4 sm:px-8 border-t ${
-      isDark ? "bg-black border-zinc-800 text-white" : "bg-zinc-100 border-black text-black"
-    }`}>
+    <section
+      aria-label="Other projects"
+      className={`py-10 px-4 sm:px-6 lg:px-8 border-t ${
+        isDark ? "bg-black/60 border-white/10 text-white" : "bg-zinc-100 border-zinc-200 text-zinc-950"
+      }`}
+    >
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-6 pb-3 border-b border-dashed border-zinc-700">
-          <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
-            // FLEET NAVIGATION // BROWSE OTHER MISSIONS
+        <div className="flex items-center justify-between mb-5">
+          <span className="text-xs font-medium text-zinc-400">
+            More Projects
           </span>
           <Link
             href="/#fleet"
-            className="font-mono text-xs font-bold text-amber-500 hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-cyan-400 hover:underline underline-offset-4"
           >
-            <span>VIEW ALL FLEET MISSIONS</span>
-            <ExternalLink className="size-3" />
+            All Projects
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-          {/* Previous Mission */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Link
             href={`/projects/${prevProject.slug}`}
-            className={`group p-4 sm:p-5 border transition-all duration-300 flex items-center justify-between gap-4 ${
-              isDark 
-                ? "bg-zinc-900 border-zinc-800 hover:border-amber-400 hover:bg-zinc-850" 
-                : "bg-white border-black hover:bg-zinc-50 shadow-sm"
+            className={`group p-4 border rounded-sm transition-colors flex items-center gap-3 ${
+              isDark
+                ? "bg-zinc-900/70 border-white/10 hover:border-cyan-400/60"
+                : "bg-white border-zinc-200 hover:border-zinc-950"
             }`}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="size-10 sm:size-12 shrink-0 bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 group-hover:-translate-x-1 transition-transform">
-                <ArrowLeft className="size-5" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block">
-                  PREVIOUS MISSION [{prevProject.code}]
-                </span>
-                <h4 className="font-heading text-sm sm:text-base font-black uppercase truncate group-hover:text-amber-500 transition-colors">
-                  {prevProject.title}
-                </h4>
-                <p className="text-[11px] text-zinc-500 truncate">{prevProject.category}</p>
-              </div>
+            <ArrowLeft className="size-4 text-cyan-400 shrink-0 group-hover:-translate-x-0.5 transition-transform" aria-hidden="true" />
+            <div className="min-w-0">
+              <span className="text-[11px] text-zinc-400 block">Previous</span>
+              <h4 className="font-heading text-sm sm:text-base font-bold truncate">
+                {prevProject.title}
+              </h4>
             </div>
           </Link>
 
-          {/* Next Mission */}
           <Link
             href={`/projects/${nextProject.slug}`}
-            className={`group p-4 sm:p-5 border transition-all duration-300 flex items-center justify-between gap-4 text-right ${
-              isDark 
-                ? "bg-zinc-900 border-zinc-800 hover:border-amber-400 hover:bg-zinc-850" 
-                : "bg-white border-black hover:bg-zinc-50 shadow-sm"
+            className={`group p-4 border rounded-sm transition-colors flex items-center justify-end gap-3 text-right ${
+              isDark
+                ? "bg-zinc-900/70 border-white/10 hover:border-cyan-400/60"
+                : "bg-white border-zinc-200 hover:border-zinc-950"
             }`}
           >
-            <div className="min-w-0 flex-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block">
-                NEXT MISSION [{nextProject.code}]
-              </span>
-              <h4 className="font-heading text-sm sm:text-base font-black uppercase truncate group-hover:text-amber-500 transition-colors">
+            <div className="min-w-0">
+              <span className="text-[11px] text-zinc-400 block">Next</span>
+              <h4 className="font-heading text-sm sm:text-base font-bold truncate">
                 {nextProject.title}
               </h4>
-              <p className="text-[11px] text-zinc-500 truncate">{nextProject.category}</p>
             </div>
-            <div className="size-10 sm:size-12 shrink-0 bg-zinc-800 border border-zinc-700 flex items-center justify-center text-amber-400 group-hover:translate-x-1 transition-transform">
-              <ArrowRight className="size-5" />
-            </div>
+            <ArrowRight className="size-4 text-cyan-400 shrink-0 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
           </Link>
         </div>
       </div>

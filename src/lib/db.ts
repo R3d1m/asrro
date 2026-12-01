@@ -1,5 +1,29 @@
 import { Pool, neon } from "@neondatabase/serverless";
 import { alumniData } from "@/data/alumniData";
+import { allProjectsList, projectsData, ProjectData } from "@/data/projectsData";
+import { committeeMembers, CommitteeMember } from "@/data/committeeData";
+import {
+  AchievementItem,
+  AchievementsSectionContent,
+  DEFAULT_ACHIEVEMENTS_HEADING,
+  DEFAULT_ACHIEVEMENTS_SUBTITLE,
+  defaultAchievements,
+  defaultAchievementsSection,
+} from "@/data/achievementsData";
+
+export type ProjectThemeColor = "amber" | "emerald" | "cyan" | "sky" | "blue";
+
+export interface ProjectWithTheme extends ProjectData {
+  themeColor?: ProjectThemeColor;
+}
+
+const DEFAULT_THEME_BY_SLUG: Record<string, ProjectThemeColor> = {
+  starlap: "cyan",
+  "cuas-uav": "emerald",
+  "canal-drone": "cyan",
+  asrroscope: "sky",
+  "cuet-bus": "blue",
+};
 
 const connectionString = process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || "";
 
@@ -177,10 +201,259 @@ export async function initDb(): Promise<boolean> {
       console.log("✅ Seeded initial alumni successfully.");
     }
 
+    // 6. Projects table
+    await query(`
+      CREATE TABLE IF NOT EXISTS projects (
+        slug VARCHAR(120) PRIMARY KEY,
+        theme_color VARCHAR(50) NOT NULL DEFAULT 'cyan',
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        data JSONB NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    const existingProjects = await query(`SELECT COUNT(*) as count FROM projects`);
+    if (existingProjects.length > 0 && parseInt(existingProjects[0].count, 10) === 0) {
+      for (let i = 0; i < allProjectsList.length; i++) {
+        const p = allProjectsList[i];
+        const themeColor = DEFAULT_THEME_BY_SLUG[p.slug] ?? "cyan";
+        await query(
+          `INSERT INTO projects (slug, theme_color, sort_order, data)
+           VALUES ($1, $2, $3, $4::jsonb)
+           ON CONFLICT (slug) DO NOTHING`,
+          [p.slug, themeColor, i, JSON.stringify(p)]
+        );
+      }
+    }
+
+    // 7. Achievements table & Site Settings table
+    await query(`
+      CREATE TABLE IF NOT EXISTS achievements (
+        id VARCHAR(120) PRIMARY KEY,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        data JSONB NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    const existingAchievements = await query(`SELECT COUNT(*) as count FROM achievements`);
+    if (existingAchievements.length > 0 && parseInt(existingAchievements[0].count, 10) === 0) {
+      for (let i = 0; i < defaultAchievements.length; i++) {
+        const item = defaultAchievements[i];
+        await query(
+          `INSERT INTO achievements (id, sort_order, data)
+           VALUES ($1, $2, $3::jsonb)
+           ON CONFLICT (id) DO NOTHING`,
+          [item.id, item.sortOrder ?? i, JSON.stringify(item)]
+        );
+      }
+    }
+
+    await query(`
+      CREATE TABLE IF NOT EXISTS site_settings (
+        key VARCHAR(120) PRIMARY KEY,
+        value JSONB NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await query(
+      `INSERT INTO site_settings (key, value)
+       VALUES ($1, $2::jsonb)
+       ON CONFLICT (key) DO NOTHING`,
+      [
+        "achievements_section_header",
+        JSON.stringify({
+          heading: DEFAULT_ACHIEVEMENTS_HEADING,
+          subtitle: DEFAULT_ACHIEVEMENTS_SUBTITLE,
+        }),
+      ]
+    );
+
+    // 7. Executive Committee Members table
+    await query(`
+      CREATE TABLE IF NOT EXISTS committee_members (
+        id VARCHAR(120) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        role VARCHAR(255) NOT NULL,
+        tier VARCHAR(50) NOT NULL DEFAULT 'wing',
+        image VARCHAR(500) NOT NULL,
+        department VARCHAR(255) DEFAULT '',
+        batch VARCHAR(100) DEFAULT '',
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    const existingCommittee = await query(`SELECT COUNT(*) as count FROM committee_members`);
+    if (existingCommittee.length > 0 && parseInt(existingCommittee[0].count, 10) === 0) {
+      for (let i = 0; i < committeeMembers.length; i++) {
+        const m = committeeMembers[i];
+        await query(
+          `INSERT INTO committee_members (id, name, role, tier, image, department, batch, sort_order)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           ON CONFLICT (id) DO NOTHING`,
+          [
+            m.id,
+            m.name,
+            m.role,
+            m.tier,
+            m.image,
+            m.department || "",
+            m.batch || "",
+            i,
+          ]
+        );
+      }
+    }
+
     schemaInitialized = true;
     return true;
   } catch (error) {
     console.error("❌ Failed to initialize database schema:", error);
     return false;
+  }
+}
+
+export async function getProjectsFromDb(): Promise<ProjectWithTheme[]> {
+  if (!isDbConfigured()) {
+    return allProjectsList.map((p) => ({
+      ...p,
+      themeColor: DEFAULT_THEME_BY_SLUG[p.slug] ?? "cyan",
+    }));
+  }
+  try {
+    await initDb();
+    const rows = await query<{ slug: string; theme_color: string; data: ProjectData }>(
+      `SELECT slug, theme_color, data FROM projects ORDER BY sort_order ASC, updated_at ASC`
+    );
+    if (rows.length === 0) {
+      return allProjectsList.map((p) => ({
+        ...p,
+        themeColor: DEFAULT_THEME_BY_SLUG[p.slug] ?? "cyan",
+      }));
+    }
+    return rows.map((row) => ({
+      ...row.data,
+      slug: row.slug,
+      themeColor: (row.theme_color as ProjectThemeColor) || "cyan",
+    }));
+  } catch (err) {
+    console.error("Failed to fetch projects from DB, falling back to static data:", err);
+    return allProjectsList.map((p) => ({
+      ...p,
+      themeColor: DEFAULT_THEME_BY_SLUG[p.slug] ?? "cyan",
+    }));
+  }
+}
+
+export async function getProjectBySlugFromDb(slug: string): Promise<ProjectWithTheme | null> {
+  if (!isDbConfigured()) {
+    const fallback = projectsData[slug];
+    return fallback
+      ? { ...fallback, themeColor: DEFAULT_THEME_BY_SLUG[slug] ?? "cyan" }
+      : null;
+  }
+  try {
+    await initDb();
+    const rows = await query<{ slug: string; theme_color: string; data: ProjectData }>(
+      `SELECT slug, theme_color, data FROM projects WHERE slug = $1 LIMIT 1`,
+      [slug]
+    );
+    if (rows.length > 0) {
+      return {
+        ...rows[0].data,
+        slug: rows[0].slug,
+        themeColor: (rows[0].theme_color as ProjectThemeColor) || "cyan",
+      };
+    }
+    const fallback = projectsData[slug];
+    return fallback
+      ? { ...fallback, themeColor: DEFAULT_THEME_BY_SLUG[slug] ?? "cyan" }
+      : null;
+  } catch (err) {
+    console.error("Failed to fetch project by slug from DB:", err);
+    const fallback = projectsData[slug];
+    return fallback
+      ? { ...fallback, themeColor: DEFAULT_THEME_BY_SLUG[slug] ?? "cyan" }
+      : null;
+  }
+}
+
+const ALLOWED_COMMITTEE_TIERS: CommitteeMember["tier"][] = ["presidency", "secretariat", "wing"];
+
+export async function getCommitteeMembersFromDb(): Promise<CommitteeMember[]> {
+  if (!isDbConfigured()) {
+    return committeeMembers;
+  }
+  try {
+    await initDb();
+    const rows = await query<{
+      id: string;
+      name: string;
+      role: string;
+      tier: string;
+      image: string;
+      department: string | null;
+      batch: string | null;
+    }>(
+      `SELECT id, name, role, tier, image, department, batch
+       FROM committee_members
+       ORDER BY sort_order ASC, updated_at ASC`
+    );
+    if (rows.length === 0) {
+      return committeeMembers;
+    }
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      role: row.role,
+      tier: ALLOWED_COMMITTEE_TIERS.includes(row.tier as CommitteeMember["tier"])
+        ? (row.tier as CommitteeMember["tier"])
+        : "wing",
+      image: row.image,
+      department: row.department || undefined,
+      batch: row.batch || undefined,
+    }));
+  } catch (err) {
+    console.error("Failed to fetch committee members from DB, falling back to static data:", err);
+    return committeeMembers;
+  }
+}
+
+export async function getAchievementsSectionFromDb(): Promise<AchievementsSectionContent> {
+  if (!isDbConfigured()) {
+    return defaultAchievementsSection;
+  }
+  try {
+    await initDb();
+    const [rows, headerRows] = await Promise.all([
+      query<{ id: string; sort_order: number; data: AchievementItem }>(
+        `SELECT id, sort_order, data FROM achievements ORDER BY sort_order ASC, updated_at ASC`
+      ),
+      query<{ value: { heading?: string; subtitle?: string } }>(
+        `SELECT value FROM site_settings WHERE key = $1 LIMIT 1`,
+        ["achievements_section_header"]
+      ),
+    ]);
+
+    const header = headerRows[0]?.value;
+    const items =
+      rows.length > 0
+        ? rows.map((row) => ({
+            ...row.data,
+            id: row.id,
+            sortOrder: row.sort_order,
+          }))
+        : defaultAchievements;
+
+    return {
+      heading: header?.heading?.trim() || DEFAULT_ACHIEVEMENTS_HEADING,
+      subtitle: header?.subtitle?.trim() || DEFAULT_ACHIEVEMENTS_SUBTITLE,
+      items,
+    };
+  } catch (err) {
+    console.error("Failed to fetch achievements from DB, falling back to static data:", err);
+    return defaultAchievementsSection;
   }
 }

@@ -2,25 +2,36 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { 
-  GraduationCap, 
-  Building2, 
-  Crown, 
-  Search, 
-  ExternalLink, 
-  X, 
-  Maximize2, 
-  BookOpen, 
-  Calendar, 
-  Filter,
-  Sparkles,
+import {
+  GraduationCap,
+  Building2,
+  Crown,
+  Search,
+  ExternalLink,
+  X,
+  BookOpen,
   ArrowLeft,
   Briefcase,
-  Layers,
-  Globe,
-  Award
+  ArrowUpRight,
 } from "lucide-react";
 import { alumniData, AlumniMember } from "@/data/alumniData";
+
+interface DbAlumniRow {
+  id: string;
+  name: string;
+  department: string;
+  academic_session?: string;
+  batch: string;
+  graduation_year?: string;
+  position_in_committee?: string;
+  current_workplace?: string;
+  higher_studies?: string;
+  research_interests?: string[];
+  about_me?: string;
+  research_gate?: string;
+  google_scholar?: string;
+  image?: string;
+}
 
 export default function AlumniDirectoryClient() {
   const [alumniList, setAlumniList] = useState<AlumniMember[]>(alumniData);
@@ -35,7 +46,7 @@ export default function AlumniDirectoryClient() {
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.alumni) && data.alumni.length > 0) {
-          const mapped: AlumniMember[] = data.alumni.map((dbRow: any) => ({
+          const mapped: AlumniMember[] = data.alumni.map((dbRow: DbAlumniRow) => ({
             id: dbRow.id,
             name: dbRow.name,
             department: dbRow.department,
@@ -57,7 +68,20 @@ export default function AlumniDirectoryClient() {
       .catch(() => {});
   }, []);
 
-  // Departments list for filtering
+  // Close modal on Escape and lock body scroll
+  useEffect(() => {
+    if (!selectedAlumnus) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedAlumnus(null);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedAlumnus]);
+
   const departments = useMemo(() => {
     const set = new Set<string>();
     alumniList.forEach((a) => {
@@ -65,30 +89,28 @@ export default function AlumniDirectoryClient() {
       else if (a.department.includes("Mechanical") || a.department.includes("ME")) set.add("Mechanical");
       else if (a.department.includes("Petroleum") || a.department.includes("PME")) set.add("Petroleum");
     });
-    return ["all", ...Array.from(set)];
+    return Array.from(set);
   }, [alumniList]);
 
-  // Filtered alumni list
   const filteredAlumni = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
     return alumniList.filter((alumnus) => {
-      // Search query filter
-      const matchesSearch = 
-        searchQuery.trim() === "" ||
-        alumnus.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (alumnus.currentWorkplace && alumnus.currentWorkplace.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (alumnus.higherStudies && alumnus.higherStudies.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (alumnus.batch && alumnus.batch.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (alumnus.positionInCommittee && alumnus.positionInCommittee.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (alumnus.researchInterests && alumnus.researchInterests.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())));
+      const matchesSearch =
+        query === "" ||
+        alumnus.name.toLowerCase().includes(query) ||
+        (alumnus.currentWorkplace && alumnus.currentWorkplace.toLowerCase().includes(query)) ||
+        (alumnus.higherStudies && alumnus.higherStudies.toLowerCase().includes(query)) ||
+        (alumnus.batch && alumnus.batch.toLowerCase().includes(query)) ||
+        (alumnus.positionInCommittee && alumnus.positionInCommittee.toLowerCase().includes(query)) ||
+        (alumnus.researchInterests && alumnus.researchInterests.some((tag) => tag.toLowerCase().includes(query)));
 
       if (!matchesSearch) return false;
 
-      // Category filter
       if (selectedFilter === "leadership") {
         if (!alumnus.positionInCommittee) return false;
       } else if (selectedFilter === "academia") {
         const workplaceLower = (alumnus.currentWorkplace || "").toLowerCase();
-        const isAcademic = 
+        const isAcademic =
           Boolean(alumnus.higherStudies) ||
           workplaceLower.includes("university") ||
           workplaceLower.includes("uts") ||
@@ -98,7 +120,7 @@ export default function AlumniDirectoryClient() {
         if (!isAcademic) return false;
       } else if (selectedFilter === "industry") {
         const workplaceLower = (alumnus.currentWorkplace || "").toLowerCase();
-        const isIndustry = 
+        const isIndustry =
           workplaceLower.includes("plc") ||
           workplaceLower.includes("corp") ||
           workplaceLower.includes("group") ||
@@ -111,7 +133,6 @@ export default function AlumniDirectoryClient() {
         if (!isIndustry) return false;
       }
 
-      // Department filter
       if (departmentFilter !== "all") {
         if (departmentFilter === "EEE" && !alumnus.department.includes("EEE") && !alumnus.department.includes("Electrical")) return false;
         if (departmentFilter === "Mechanical" && !alumnus.department.includes("Mechanical") && !alumnus.department.includes("ME")) return false;
@@ -122,449 +143,387 @@ export default function AlumniDirectoryClient() {
     });
   }, [searchQuery, selectedFilter, departmentFilter, alumniList]);
 
+  const filterTabs = [
+    { id: "all" as const, label: `All (${alumniList.length})`, icon: null },
+    { id: "leadership" as const, label: "Past Leadership", icon: Crown },
+    { id: "academia" as const, label: "Academia & Research", icon: GraduationCap },
+    { id: "industry" as const, label: "Industry", icon: Briefcase },
+  ];
+
+  const getPortraitSrc = (image?: string) =>
+    image ? image.replace("/images/Alumni/", "/images/alumni/") : "/images/asrrologo.png";
+
   return (
-    <div className="min-h-screen bg-[#070e14] text-zinc-100 font-sans selection:bg-cyan-500 selection:text-black">
-      {/* 1. Hero Header Banner */}
-      <section className="relative pt-28 pb-16 sm:pt-36 sm:pb-20 border-b border-cyan-500/20 overflow-hidden bg-gradient-to-b from-[#06121c] via-[#070e14] to-[#070e14]">
-        {/* Subtle Background Grid & Accents */}
-        <div className="absolute inset-0 technical-grid opacity-20 pointer-events-none" />
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none" />
+    <div className="min-h-screen bg-zinc-50 text-zinc-950 font-sans pt-24 sm:pt-28 pb-20">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-12">
+        {/* Top Utility Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-zinc-200">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-xs font-medium text-zinc-600 hover:text-zinc-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <span>Back to Portal</span>
+          </Link>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb / Back Link & Alumni Login */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <Link 
-              href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-zinc-400 hover:text-cyan-400 transition-colors py-1 px-2.5 bg-white/5 border border-white/10 hover:border-cyan-500/30 rounded-sm"
-            >
-              <ArrowLeft className="size-3.5" />
-              <span>Back to Portal Home</span>
-            </Link>
+          <Link
+            href="/alumni/login"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-semibold rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+          >
+            <GraduationCap className="size-3.5" aria-hidden="true" />
+            <span>Alumni Login &amp; Profile Update</span>
+          </Link>
+        </div>
 
-            <Link
-              href="/alumni/login"
-              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-cyan-400 hover:text-black hover:bg-cyan-400 transition-all py-1.5 px-3 bg-cyan-500/10 border border-cyan-500/40 rounded-sm font-bold cursor-pointer"
-            >
-              <GraduationCap className="size-3.5" />
-              <span>Alumni Login / Update Profile</span>
-            </Link>
-          </div>
-
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-500 text-black font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-[0_0_15px_rgba(6,182,212,0.3)]">
-              <GraduationCap className="size-3.5" />
-              <span>ALUMNI NETWORK & RESEARCH LEGACY</span>
-            </div>
-
-            <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white leading-tight">
+        {/* Clean Header */}
+        <header className="py-10 sm:py-12 border-b border-zinc-200 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div className="lg:col-span-7">
+            <h1 className="font-heading text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-zinc-950 leading-[1.05]">
               Distinguished Alumni
             </h1>
-
-            <p className="mt-4 text-sm sm:text-base text-zinc-300 font-sans leading-relaxed">
-              From pioneer sounding rocketry and autonomous robotics at CUET to frontier PhD programs across the United States, United Kingdom, Australia, and leading engineering industries — discover the researchers and leaders continuing our mission.
+            <p className="mt-3 text-sm sm:text-base text-zinc-600 leading-relaxed max-w-2xl">
+              ASRRO graduates from CUET leading doctoral research, aerospace engineering, and technology teams across North America, Europe, Australia, and Bangladesh.
             </p>
           </div>
 
-          {/* Quick Telemetry Specs Bar */}
-          <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono">
-            <div className="p-3.5 bg-black/60 border border-cyan-500/20 backdrop-blur-md">
-              <span className="text-[10px] uppercase text-zinc-400 block tracking-wider font-semibold">TOTAL REGISTERED</span>
-              <span className="text-xl sm:text-2xl font-black text-cyan-400 block mt-1">19 Pioneers</span>
+          <div className="lg:col-span-5 flex lg:justify-end gap-8 text-left lg:text-right">
+            <div>
+              <span className="font-heading text-2xl sm:text-3xl font-bold text-zinc-950 tabular-nums block">
+                {alumniList.length}
+              </span>
+              <span className="text-xs text-zinc-500 block mt-0.5">Alumni Profiles</span>
             </div>
-            <div className="p-3.5 bg-black/60 border border-cyan-500/20 backdrop-blur-md">
-              <span className="text-[10px] uppercase text-zinc-400 block tracking-wider font-semibold">GLOBAL LABS</span>
-              <span className="text-xl sm:text-2xl font-black text-white block mt-1">USA, UK, AUS</span>
+            <div>
+              <span className="font-heading text-2xl sm:text-3xl font-bold text-zinc-950 tabular-nums block">
+                2009+
+              </span>
+              <span className="text-xs text-zinc-500 block mt-0.5">First Batches</span>
             </div>
-            <div className="p-3.5 bg-black/60 border border-cyan-500/20 backdrop-blur-md">
-              <span className="text-[10px] uppercase text-zinc-400 block tracking-wider font-semibold">SECTORS</span>
-              <span className="text-xl sm:text-2xl font-black text-white block mt-1">Academia & Industry</span>
-            </div>
-            <div className="p-3.5 bg-black/60 border border-cyan-500/20 backdrop-blur-md">
-              <span className="text-[10px] uppercase text-zinc-400 block tracking-wider font-semibold">FOUNDATIONAL ROOTS</span>
-              <span className="text-xl sm:text-2xl font-black text-cyan-400 block mt-1">2009 — Present</span>
+            <div>
+              <span className="font-heading text-2xl sm:text-3xl font-bold text-cyan-700 tabular-nums block">
+                4
+              </span>
+              <span className="text-xs text-zinc-500 block mt-0.5">Continents</span>
             </div>
           </div>
-        </div>
-      </section>
+        </header>
 
-      {/* 2. Search & Filtering Controls */}
-      <section className="sticky top-18 z-30 bg-[#070e14]/95 backdrop-blur-md border-b border-cyan-500/20 py-4 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-zinc-400 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name, workplace, research topic, batch..."
-              className="w-full pl-10 pr-4 py-2 bg-black/50 border border-cyan-500/30 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400 focus:bg-cyan-950/20 transition-colors"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-              >
-                <X className="size-4" />
-              </button>
-            )}
+        {/* Search & Filter Controls */}
+        <section
+          aria-label="Filter alumni directory"
+          className="py-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {filterTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = selectedFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSelectedFilter(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${
+                    isActive
+                      ? "bg-zinc-950 text-white border-zinc-950"
+                      : "bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400 hover:text-zinc-950"
+                  }`}
+                >
+                  {Icon && <Icon className="size-3.5" aria-hidden="true" />}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Quick Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <button
-              onClick={() => setSelectedFilter("all")}
-              className={`px-3 py-1.5 border transition-all cursor-pointer ${
-                selectedFilter === "all"
-                  ? "bg-cyan-500 text-black border-cyan-400 font-bold shadow-[0_0_15px_rgba(6,182,212,0.3)]"
-                  : "bg-white/5 text-zinc-300 border-white/10 hover:border-cyan-500/40 hover:text-cyan-300"
-              }`}
-            >
-              All ({alumniData.length})
-            </button>
-            <button
-              onClick={() => setSelectedFilter("leadership")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border transition-all cursor-pointer ${
-                selectedFilter === "leadership"
-                  ? "bg-cyan-500 text-black border-cyan-400 font-bold shadow-[0_0_15px_rgba(6,182,212,0.3)]"
-                  : "bg-white/5 text-zinc-300 border-white/10 hover:border-cyan-500/40 hover:text-cyan-300"
-              }`}
-            >
-              <Crown className="size-3" />
-              <span>Past Leadership</span>
-            </button>
-            <button
-              onClick={() => setSelectedFilter("academia")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border transition-all cursor-pointer ${
-                selectedFilter === "academia"
-                  ? "bg-cyan-500 text-black border-cyan-400 font-bold shadow-[0_0_15px_rgba(6,182,212,0.3)]"
-                  : "bg-white/5 text-zinc-300 border-white/10 hover:border-cyan-500/40 hover:text-cyan-300"
-              }`}
-            >
-              <GraduationCap className="size-3" />
-              <span>Academia & Research</span>
-            </button>
-            <button
-              onClick={() => setSelectedFilter("industry")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border transition-all cursor-pointer ${
-                selectedFilter === "industry"
-                  ? "bg-cyan-500 text-black border-cyan-400 font-bold shadow-[0_0_15px_rgba(6,182,212,0.3)]"
-                  : "bg-white/5 text-zinc-300 border-white/10 hover:border-cyan-500/40 hover:text-cyan-300"
-              }`}
-            >
-              <Briefcase className="size-3" />
-              <span>Industry Leaders</span>
-            </button>
-          </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="relative sm:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400 pointer-events-none" aria-hidden="true" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search alumni by name, workplace, research topic, or batch"
+                placeholder="Search name, university, topic..."
+                className="w-full pl-9 pr-8 py-2 bg-white border border-zinc-200 rounded-md text-sm text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-950 cursor-pointer"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
 
-          {/* Department Filter */}
-          <div className="flex items-center gap-2 font-mono text-xs text-zinc-400">
-            <span className="hidden sm:inline">Dept:</span>
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="bg-black/70 border border-cyan-500/30 text-white px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-cyan-400"
+              aria-label="Filter by department"
+              className="bg-white border border-zinc-200 rounded-md text-zinc-800 px-3 py-2 text-xs font-medium focus:outline-none focus:border-zinc-950 cursor-pointer"
             >
               <option value="all">All Departments</option>
-              <option value="EEE">EEE</option>
-              <option value="Mechanical">Mechanical (ME)</option>
-              <option value="Petroleum">Petroleum (PME)</option>
+              {departments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept === "EEE" ? "EEE" : dept === "Mechanical" ? "Mechanical (ME)" : "Petroleum (PME)"}
+                </option>
+              ))}
             </select>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 3. Cards Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        {/* Refined Card Grid */}
         {filteredAlumni.length === 0 ? (
-          <div className="p-12 text-center border border-cyan-500/20 bg-black/60 font-mono">
-            <p className="text-zinc-400 text-sm">No alumni found matching your filter criteria.</p>
+          <div className="mt-4 p-12 text-center border border-zinc-200 bg-white rounded-xl">
+            <p className="text-zinc-600 text-sm">No alumni profiles match your current search or filters.</p>
             <button
+              type="button"
               onClick={() => {
                 setSearchQuery("");
                 setSelectedFilter("all");
                 setDepartmentFilter("all");
               }}
-              className="mt-4 px-4 py-2 bg-cyan-500 hover:bg-white text-black text-xs font-bold uppercase tracking-wider transition-colors"
+              className="mt-4 px-4 py-2 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold rounded-md transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {filteredAlumni.map((alumnus) => {
-              const hasPastRole = Boolean(alumnus.positionInCommittee);
+              const visibleInterests = alumnus.researchInterests?.slice(0, 3) ?? [];
+              const extraInterests = (alumnus.researchInterests?.length ?? 0) - visibleInterests.length;
 
               return (
-                <div
+                <article
                   key={alumnus.id}
-                  className="group relative flex flex-col bg-[#0a1520] border border-cyan-500/25 hover:border-cyan-400/90 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.22)] flex-1"
+                  className="group flex flex-col bg-white border border-zinc-200/90 hover:border-zinc-300 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
                 >
-                  {/* Card Top: Portrait Image Area */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-950">
+                  {/* Portrait Frame */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100">
                     <img
-                      src={alumnus.image ? alumnus.image.replace("/images/Alumni/", "/images/alumni/") : "/images/asrrologo.png"}
+                      src={getPortraitSrc(alumnus.image)}
                       alt={alumnus.name}
-                      className="size-full object-cover object-center group-hover:scale-105 transition-transform duration-500 filter contrast-105"
+                      className="size-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                       loading="lazy"
                       onError={(e) => {
                         (e.currentTarget as HTMLImageElement).src = "/images/asrrologo.png";
                       }}
                     />
-                    {/* Dark gradient overlay for text readability */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a1520] via-transparent to-black/60" />
-                    
-                    {/* Top Floating Badges */}
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-[10px] font-bold px-2 py-0.5 bg-black/90 text-cyan-400 border border-cyan-500/40 backdrop-blur-md">
-                          {alumnus.batch}
-                        </span>
-                        {alumnus.academicSession && (
-                          <span className="font-mono text-[10px] px-2 py-0.5 bg-black/80 text-zinc-300 border border-white/20 backdrop-blur-md">
-                            {alumnus.academicSession}
-                          </span>
-                        )}
-                      </div>
 
-                      {alumnus.graduationYear && (
-                        <span className="font-mono text-[10px] px-2 py-0.5 bg-black/70 text-zinc-200 border border-white/20 backdrop-blur-md">
-                          Grad: {alumnus.graduationYear}
-                        </span>
-                      )}
+                    {/* Subtle Top-Left Batch Tag */}
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                      <span className="px-2.5 py-1 bg-white/90 backdrop-blur-xs text-zinc-900 font-mono text-[11px] font-semibold rounded-md shadow-xs">
+                        {alumnus.batch}
+            
+                      </span>
                     </div>
 
-                    {/* Past Committee Role Badge if available */}
-                    {hasPastRole && (
-                      <div className="absolute bottom-3 left-3 z-10">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-cyan-500 text-black font-mono text-[10px] font-black uppercase tracking-wider shadow-md">
-                          <Crown className="size-3 fill-black" />
+                    {/* Subtle Leadership Pill if applicable */}
+                    {alumnus.positionInCommittee && (
+                      <div className="absolute bottom-3 left-3">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-cyan-50/95 backdrop-blur-xs text-cyan-900 border border-cyan-200/80 text-[11px] font-semibold rounded-md shadow-xs">
+                          <Crown className="size-3 text-cyan-700" aria-hidden="true" />
                           <span>{alumnus.positionInCommittee}</span>
                         </span>
                       </div>
                     )}
-
-                    {/* Spotlight View Button */}
-                    <button
-                      onClick={() => setSelectedAlumnus(alumnus)}
-                      className="absolute bottom-3 right-3 z-10 size-8 flex items-center justify-center bg-black/80 border border-white/20 text-white hover:bg-cyan-500 hover:text-black transition-colors cursor-pointer"
-                      title="Inspect Dossier"
-                    >
-                      <Maximize2 className="size-3.5" />
-                    </button>
                   </div>
 
-                  {/* Card Body: Info and Telemetry */}
-                  <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between">
+                  {/* Card Body */}
+                  <div className="p-6 flex flex-col flex-1 justify-between">
                     <div>
-                      {/* Name */}
-                      <h3 className="font-heading text-xl sm:text-2xl font-black uppercase tracking-tight text-white group-hover:text-cyan-400 transition-colors">
+                      <h2 className="font-heading text-xl font-bold text-zinc-950 tracking-tight">
                         {alumnus.name}
-                      </h3>
+                      </h2>
 
-                      {/* Department */}
-                      <p className="mt-1 text-xs font-mono text-zinc-400 flex items-center gap-1.5">
-                        <GraduationCap className="size-3 text-cyan-400 shrink-0" />
-                        <span>{alumnus.department}</span>
+                      <p className="mt-1 text-xs text-zinc-500">
+                        {alumnus.department}
                       </p>
 
-                      {/* Current Career & Higher Studies Telemetry Box */}
                       {(alumnus.currentWorkplace || alumnus.higherStudies) && (
-                        <div className="mt-4 p-3 bg-[#070e14]/90 border border-cyan-500/20 space-y-2 text-xs font-mono">
+                        <div className="mt-4 pt-4 border-t border-zinc-100 space-y-1.5 text-xs">
                           {alumnus.currentWorkplace && (
-                            <div className="flex items-start gap-2">
-                              <Building2 className="size-3.5 text-cyan-400 shrink-0 mt-0.5" />
-                              <div>
-                                <span className="text-[10px] text-zinc-400 uppercase block font-semibold">Current Workplace</span>
-                                <span className="text-white font-semibold block">{alumnus.currentWorkplace}</span>
-                              </div>
+                            <div className="flex items-start gap-2 text-zinc-900">
+                              <Building2 className="size-3.5 text-zinc-400 shrink-0 mt-0.5" aria-hidden="true" />
+                              <span className="font-semibold">{alumnus.currentWorkplace}</span>
                             </div>
                           )}
-
                           {alumnus.higherStudies && (
-                            <div className={`flex items-start gap-2 ${alumnus.currentWorkplace ? "pt-2 border-t border-cyan-500/15" : ""}`}>
-                              <BookOpen className="size-3.5 text-cyan-300 shrink-0 mt-0.5" />
-                              <div>
-                                <span className="text-[10px] text-zinc-400 uppercase block font-semibold">Higher Studies / Role</span>
-                                <span className="text-zinc-200 block">{alumnus.higherStudies}</span>
-                              </div>
+                            <div className="flex items-start gap-2 text-zinc-600">
+                              <BookOpen className="size-3.5 text-zinc-400 shrink-0 mt-0.5" aria-hidden="true" />
+                              <span>{alumnus.higherStudies}</span>
                             </div>
                           )}
                         </div>
                       )}
 
-                      {/* Research Interests Tags */}
-                      {alumnus.researchInterests && alumnus.researchInterests.length > 0 && (
-                        <div className="mt-4">
-                          <span className="text-[10px] font-mono uppercase text-zinc-400 block mb-1.5 tracking-wider font-semibold">
-                            Research & Tech Focus:
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {alumnus.researchInterests.map((interest, idx) => (
-                              <span
-                                key={idx}
-                                className="px-2 py-0.5 bg-cyan-950/40 border border-cyan-500/30 text-[11px] font-mono text-cyan-200 rounded-xs"
-                              >
-                                {interest}
-                              </span>
-                            ))}
-                          </div>
+                      {visibleInterests.length > 0 && (
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {visibleInterests.map((interest) => (
+                            <span
+                              key={interest}
+                              className="px-2.5 py-0.5 bg-zinc-100 text-zinc-700 text-[11px] font-medium rounded-md"
+                            >
+                              {interest}
+                            </span>
+                          ))}
+                          {extraInterests > 0 && (
+                            <span className="px-2 py-0.5 bg-zinc-100 text-zinc-500 text-[11px] font-mono rounded-md">
+                              +{extraInterests}
+                            </span>
+                          )}
                         </div>
                       )}
 
-                      {/* About Me snippet */}
                       {alumnus.aboutMe && alumnus.aboutMe.trim() && (
-                        <div className="mt-4 pt-3 border-t border-cyan-500/15">
-                          <p className="text-xs text-zinc-300 font-sans leading-relaxed line-clamp-3 group-hover:line-clamp-none transition-all">
-                            "{alumnus.aboutMe}"
-                          </p>
-                        </div>
+                        <p className="mt-4 text-xs text-zinc-600 leading-relaxed line-clamp-2">
+                          {alumnus.aboutMe}
+                        </p>
                       )}
                     </div>
 
-                    {/* Card Footer: Academic Gateway & Modal Opener */}
-                    <div className="mt-6 pt-3 border-t border-cyan-500/15 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                    {/* Card Footer */}
+                    <div className="mt-5 pt-4 border-t border-zinc-100 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
                         {alumnus.googleScholar && (
                           <a
                             href={alumnus.googleScholar}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-black/60 hover:bg-cyan-500 hover:text-black border border-cyan-500/30 text-cyan-300 font-mono text-[10px] font-bold uppercase transition-colors"
-                            title="Google Scholar Profile"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors"
                           >
-                            <ExternalLink className="size-2.5" />
                             <span>Scholar</span>
+                            <ExternalLink className="size-3" aria-hidden="true" />
                           </a>
                         )}
-
                         {alumnus.researchGate && (
                           <a
                             href={alumnus.researchGate}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-black/60 hover:bg-cyan-400 hover:text-black border border-cyan-500/30 text-cyan-300 font-mono text-[10px] font-bold uppercase transition-colors"
-                            title="ResearchGate Profile"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors"
                           >
-                            <ExternalLink className="size-2.5" />
                             <span>ResearchGate</span>
+                            <ExternalLink className="size-3" aria-hidden="true" />
                           </a>
                         )}
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => setSelectedAlumnus(alumnus)}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] text-cyan-400 hover:text-white uppercase font-bold tracking-wider transition-colors ml-auto cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-950 hover:text-cyan-700 transition-colors ml-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
                       >
-                        <span>Full Dossier</span>
-                        <Maximize2 className="size-3" />
+                        <span>View Profile</span>
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
         )}
-      </section>
+      </div>
 
-      {/* 4. Full Dossier Lightbox Modal */}
+      {/* Alumni Profile Modal */}
       {selectedAlumnus && (
-        <div 
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6 md:p-10 animate-in fade-in duration-200"
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="alumni-modal-title"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
           onClick={() => setSelectedAlumnus(null)}
         >
-          <div 
-            className="relative max-w-3xl w-full bg-[#09151f] border-2 border-cyan-500/40 flex flex-col max-h-[92vh] overflow-hidden shadow-[0_0_50px_rgba(6,182,212,0.25)]"
+          <div
+            className="relative max-w-2xl w-full bg-white border border-zinc-200 rounded-xl flex flex-col max-h-[90vh] overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between p-4 bg-black/80 border-b border-cyan-500/30 text-xs font-mono">
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 bg-cyan-500 text-black font-bold uppercase text-[10px]">
-                  ALUMNI DOSSIER
-                </span>
-                <span className="text-white font-bold truncate max-w-xs sm:max-w-md">
-                  {selectedAlumnus.name} ({selectedAlumnus.batch})
-                </span>
+            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 bg-zinc-50">
+              <div className="flex items-center gap-2 text-xs font-mono text-zinc-600">
+                <span className="font-semibold text-zinc-950">{selectedAlumnus.batch}</span>
+                {selectedAlumnus.graduationYear && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>Class of {selectedAlumnus.graduationYear}</span>
+                  </>
+                )}
               </div>
 
               <button
+                type="button"
                 onClick={() => setSelectedAlumnus(null)}
-                className="size-8 flex items-center justify-center border border-cyan-500/40 bg-black text-zinc-400 hover:text-white hover:border-cyan-400 hover:bg-cyan-500/10 transition-colors cursor-pointer"
-                aria-label="Close Modal"
+                className="p-1.5 text-zinc-500 hover:text-zinc-950 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                aria-label="Close profile modal"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            {/* Modal Content */}
             <div className="overflow-y-auto p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row gap-6 items-start">
-                {/* Photo */}
-                <div className="w-full sm:w-48 aspect-square shrink-0 overflow-hidden border border-cyan-500/30 bg-black rounded-lg">
+                <div className="w-full sm:w-36 aspect-square shrink-0 overflow-hidden border border-zinc-200 bg-zinc-100 rounded-lg">
                   <img
-                    src={selectedAlumnus.image ? selectedAlumnus.image.replace("/images/Alumni/", "/images/alumni/") : "/images/asrrologo.png"}
+                    src={getPortraitSrc(selectedAlumnus.image)}
                     alt={selectedAlumnus.name}
-                    className="size-full object-cover object-center"
+                    className="size-full object-cover object-top"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src = "/images/asrrologo.png";
                     }}
                   />
                 </div>
 
-                {/* Main Details */}
                 <div className="flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 bg-black border border-cyan-500/50 text-cyan-400 font-mono text-xs font-bold">
-                      {selectedAlumnus.batch}
+                  {selectedAlumnus.positionInCommittee && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-cyan-50 text-cyan-900 border border-cyan-200 text-xs font-semibold rounded-md">
+                      <Crown className="size-3 text-cyan-700" aria-hidden="true" />
+                      <span>{selectedAlumnus.positionInCommittee}</span>
                     </span>
-                    {selectedAlumnus.positionInCommittee && (
-                      <span className="px-2.5 py-0.5 bg-cyan-500 text-black font-mono text-xs font-black uppercase">
-                        {selectedAlumnus.positionInCommittee}
-                      </span>
-                    )}
-                  </div>
+                  )}
 
-                  <h2 className="font-heading text-2xl sm:text-3xl font-black uppercase text-white">
+                  <h2
+                    id="alumni-modal-title"
+                    className="font-heading text-2xl sm:text-3xl font-bold text-zinc-950 tracking-tight"
+                  >
                     {selectedAlumnus.name}
                   </h2>
 
-                  <p className="font-mono text-xs text-zinc-300">
+                  <p className="text-sm text-zinc-600">
                     Department of {selectedAlumnus.department}
                   </p>
 
-                  {(selectedAlumnus.academicSession || selectedAlumnus.graduationYear) && (
-                    <div className="pt-2 flex flex-wrap gap-3 font-mono text-xs text-zinc-400">
-                      {selectedAlumnus.academicSession && (
-                        <span>Session: <strong className="text-white">{selectedAlumnus.academicSession}</strong></span>
-                      )}
-                      {selectedAlumnus.graduationYear && (
-                        <span>Graduation: <strong className="text-white">{selectedAlumnus.graduationYear}</strong></span>
-                      )}
-                    </div>
+                  {selectedAlumnus.academicSession && (
+                    <p className="text-xs font-mono text-zinc-500">
+                      Session: {selectedAlumnus.academicSession}
+                    </p>
                   )}
                 </div>
               </div>
 
-              {/* Current Workplace & Higher Studies */}
               {(selectedAlumnus.currentWorkplace || selectedAlumnus.higherStudies) && (
-                <div className={`grid gap-4 font-mono text-xs ${
-                  selectedAlumnus.currentWorkplace && selectedAlumnus.higherStudies 
-                    ? "grid-cols-1 sm:grid-cols-2" 
-                    : "grid-cols-1"
-                }`}>
+                <div
+                  className={`grid gap-4 ${
+                    selectedAlumnus.currentWorkplace && selectedAlumnus.higherStudies
+                      ? "grid-cols-1 sm:grid-cols-2"
+                      : "grid-cols-1"
+                  }`}
+                >
                   {selectedAlumnus.currentWorkplace && (
-                    <div className="p-4 bg-[#070e14] border border-cyan-500/25">
-                      <span className="text-[10px] text-zinc-400 uppercase block font-semibold">CURRENT WORKPLACE</span>
-                      <span className="text-sm font-bold text-cyan-400 block mt-1">{selectedAlumnus.currentWorkplace}</span>
+                    <div className="p-4 bg-zinc-50 border border-zinc-200 rounded-lg">
+                      <span className="text-xs font-medium text-zinc-500 block">Current Workplace</span>
+                      <span className="text-sm font-semibold text-zinc-950 block mt-1">
+                        {selectedAlumnus.currentWorkplace}
+                      </span>
                     </div>
                   )}
 
                   {selectedAlumnus.higherStudies && (
-                    <div className="p-4 bg-[#070e14] border border-cyan-500/25">
-                      <span className="text-[10px] text-zinc-400 uppercase block font-semibold">HIGHER STUDIES / ACADEMIC ROLE</span>
-                      <span className="text-sm font-bold text-white block mt-1">
+                    <div className="p-4 bg-zinc-50 border border-zinc-200 rounded-lg">
+                      <span className="text-xs font-medium text-zinc-500 block">Higher Studies / Role</span>
+                      <span className="text-sm font-semibold text-zinc-950 block mt-1">
                         {selectedAlumnus.higherStudies}
                       </span>
                     </div>
@@ -572,17 +531,16 @@ export default function AlumniDirectoryClient() {
                 </div>
               )}
 
-              {/* Research Interests */}
               {selectedAlumnus.researchInterests && selectedAlumnus.researchInterests.length > 0 && (
                 <div>
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-zinc-400 mb-2 font-semibold">
-                    Research & Technical Interests
-                  </h4>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2.5">
+                    Research &amp; Technical Focus
+                  </h3>
                   <div className="flex flex-wrap gap-2">
-                    {selectedAlumnus.researchInterests.map((interest, idx) => (
+                    {selectedAlumnus.researchInterests.map((interest) => (
                       <span
-                        key={idx}
-                        className="px-3 py-1 bg-cyan-950/50 border border-cyan-500/40 font-mono text-xs text-cyan-300"
+                        key={interest}
+                        className="px-2.5 py-1 bg-zinc-100 text-zinc-800 text-xs font-medium rounded-md"
                       >
                         {interest}
                       </span>
@@ -591,19 +549,17 @@ export default function AlumniDirectoryClient() {
                 </div>
               )}
 
-              {/* Biography / Statement */}
               {selectedAlumnus.aboutMe && selectedAlumnus.aboutMe.trim() && (
                 <div>
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-zinc-400 mb-2 font-semibold">
-                    Alumnus Profile & Experience
-                  </h4>
-                  <div className="p-4 bg-black/60 border border-cyan-500/20 text-sm text-zinc-200 font-sans leading-relaxed">
-                    "{selectedAlumnus.aboutMe}"
-                  </div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2">
+                    Biography
+                  </h3>
+                  <p className="text-sm text-zinc-700 leading-relaxed">
+                    {selectedAlumnus.aboutMe}
+                  </p>
                 </div>
               )}
 
-              {/* Research Profiles */}
               {(selectedAlumnus.googleScholar || selectedAlumnus.researchGate) && (
                 <div className="pt-2 flex flex-wrap gap-3">
                   {selectedAlumnus.googleScholar && (
@@ -611,10 +567,10 @@ export default function AlumniDirectoryClient() {
                       href={selectedAlumnus.googleScholar}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-cyan-500 text-black font-mono text-xs font-bold uppercase hover:bg-white transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-950 text-white text-xs font-semibold rounded-md hover:bg-zinc-800 transition-colors"
                     >
-                      <ExternalLink className="size-3.5" />
-                      <span>View Google Scholar Profile</span>
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                      <span>Google Scholar</span>
                     </a>
                   )}
 
@@ -623,21 +579,21 @@ export default function AlumniDirectoryClient() {
                       href={selectedAlumnus.researchGate}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-black border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold uppercase hover:bg-cyan-500 hover:text-black transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-zinc-300 text-zinc-900 text-xs font-semibold rounded-md hover:border-zinc-950 transition-colors"
                     >
-                      <ExternalLink className="size-3.5" />
-                      <span>View ResearchGate Profile</span>
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                      <span>ResearchGate</span>
                     </a>
                   )}
                 </div>
               )}
             </div>
 
-            {/* Modal Footer */}
-            <div className="p-4 bg-black/90 border-t border-cyan-500/30 flex justify-end">
+            <div className="px-6 py-3.5 bg-zinc-50 border-t border-zinc-200 flex justify-end">
               <button
+                type="button"
                 onClick={() => setSelectedAlumnus(null)}
-                className="px-5 py-2 bg-zinc-900 border border-cyan-500/30 hover:bg-cyan-500 hover:text-black text-white font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                className="px-4 py-2 bg-white border border-zinc-300 hover:border-zinc-950 text-zinc-900 text-xs font-semibold rounded-md transition-colors cursor-pointer"
               >
                 Close
               </button>

@@ -64,14 +64,14 @@ export default function AboutSection() {
             </div>
           </InteractiveCard>
 
-          {/* Vision Card (Sharp Square with Amber Accent) */}
-          <InteractiveCard glowColor="amber" className="h-full">
-            <div className="p-8 sm:p-10 flex flex-col justify-between size-full bg-white border-l-4 border-l-amber-500">
+          {/* Vision Card (Sharp Square with Cyan Accent) */}
+          <InteractiveCard glowColor="cyan" className="h-full">
+            <div className="p-8 sm:p-10 flex flex-col justify-between size-full bg-white border-l-4 border-l-cyan-500">
               <div>
-                <div className="size-12 bg-amber-50 border border-amber-300 text-amber-900 flex items-center justify-center mb-6">
-                  <Eye className="size-6 text-amber-700" />
+                <div className="size-12 bg-cyan-50 border border-cyan-300 text-cyan-900 flex items-center justify-center mb-6">
+                  <Eye className="size-6 text-cyan-700" />
                 </div>
-                <span className="font-mono text-xs uppercase tracking-widest text-amber-800 font-bold block">
+                <span className="font-mono text-xs uppercase tracking-widest text-cyan-800 font-bold block">
                   03 // FUTURE HORIZON
                 </span>
                 <h3 className="mt-3 font-heading text-2xl font-black text-black leading-snug uppercase">

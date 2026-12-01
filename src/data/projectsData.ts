@@ -385,7 +385,7 @@ export const projectsData: Record<string, ProjectData> = {
     status: "PROTOTYPE / TESTING",
     subdomain: "canal.asrrocuetbd.org",
     heroImage: "/images/projects/canal-drone.jpg",
-    summary: "An applied UAV and Edge AI research initiative developing a low-cost autonomous drone platform capable of surveying linear canal construction, generating 3D terrain models, and calculating excavation progress without human field intervention.",
+    summary: "An autonomous UAV and Edge AI survey platform built to monitor canal construction, reconstruct 3D terrain models, and track excavation progress without manual field markers.",
     overview: [
       "Canal irrigation and linear earthwork infrastructure require continuous monitoring for schedule adherence, quality assurance, and progress-based billing. Conventional monitoring relies on manual tape surveys and physical markers, which are slow, labor-intensive, and error-prone.",
       "The Canal Progress Monitoring Drone Project solves this challenge by developing a fully autonomous survey system that reconstructs the as-built terrain geometry, compares it with CAD design models, and generates quantitative progress analytics automatically.",
@@ -399,12 +399,12 @@ export const projectsData: Record<string, ProjectData> = {
       "Eliminate expensive paid RTK services and physical Ground Control Points via dual-frequency PPP GNSS."
     ],
     specs: [
-      { label: "EDGE AI ENGINE", value: "Jetson Orin (67 TOPS)", detail: "1024-core Ampere GPU + 8GB LPDDR5" },
-      { label: "3D MODELING", value: "SfM Photogrammetry", detail: "Dense Point Clouds & Digital Surface Models" },
-      { label: "POSITIONING", value: "Dual-Freq GNSS (PPP)", detail: "Quectel LC29H Centimeter Accuracy" },
-      { label: "SURVEY ACCURACY", value: "Zero GCPs / No RTK Fee", detail: "Precise Point Positioning Calibration" },
-      { label: "CAMERA PAYLOAD", value: "Global Shutter RGB", detail: "Gimbal Stabilized Aerial Mapping" },
-      { label: "TELEMETRY LINK", value: "4G/LTE + Wi-Fi", detail: "Automated Cloud Report Upload" }
+      { label: "Onboard Compute", value: "Jetson Orin Nano", detail: "Edge AI & 3D Reconstruction" },
+      { label: "Flight Control", value: "Pixhawk + 6S LiPo", detail: "Autonomous Waypoint Survey" },
+      { label: "Positioning", value: "Quectel LC29H GNSS", detail: "Dual-Frequency PPP Georeferencing" },
+      { label: "Imaging Payload", value: "Global-Shutter RGB", detail: "Gimbal-Stabilized Mapping" },
+      { label: "Depth Sensing", value: "Laser Altimeter", detail: "Direct Height-Above-Ground" },
+      { label: "Telemetry Link", value: "4G/LTE & Wi-Fi", detail: "Automated Progress Upload" }
     ],
     subteams: [
       {

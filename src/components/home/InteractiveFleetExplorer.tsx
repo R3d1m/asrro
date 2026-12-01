@@ -328,7 +328,7 @@ export default function InteractiveFleetExplorer() {
                 <div className="relative z-10 pt-6 sm:pt-10 flex flex-col items-center text-center">
                   {/* Category & Subdomain Kicker (Centered) */}
                   <div className="flex flex-wrap items-center justify-center gap-2 mb-2 text-center mx-auto">
-                    <span className="font-mono text-[10px] sm:text-xs text-amber-400 font-bold uppercase tracking-widest drop-shadow">
+                    <span className="font-mono text-[10px] sm:text-xs text-cyan-300 font-bold uppercase tracking-widest drop-shadow">
                       {project.category}
                     </span>
                     <span className="text-zinc-400 font-mono text-xs">•</span>
@@ -365,7 +365,7 @@ export default function InteractiveFleetExplorer() {
                   <div className="mt-4 sm:mt-5 pt-3 border-t border-white/10 w-full flex flex-wrap items-center justify-center gap-3">
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-amber-400 text-black font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-lg cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-cyan-400 text-black font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-lg cursor-pointer"
                     >
                       <span>Explore Project & Subteams</span>
                       <ArrowRight className="size-3.5" />

@@ -35,8 +35,27 @@ function getMemberPortfolio(role: string): string {
 }
 
 export default function ExecutiveCommittee() {
+  const [members, setMembers] = useState<CommitteeMember[]>(committeeMembers);
   const [activeMedia, setActiveMedia] = useState<CommitteeMember | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+
+  // Sync live committee roster from DB on mount
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/committee", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && data.success && Array.isArray(data.members) && data.members.length > 0) {
+          setMembers(data.members);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load committee members:", err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Close lightbox on Escape key
   useEffect(() => {
@@ -56,16 +75,19 @@ export default function ExecutiveCommittee() {
   }, [activeMedia]);
 
   // Tripled array for seamless infinite circular scrolling (set 1, set 2 [middle], set 3)
-  const extendedMembers = [...committeeMembers, ...committeeMembers, ...committeeMembers];
-  const middleOffset = committeeMembers.length; // Index 22 is President (member 0 of Set 2)
+  const extendedMembers = [...members, ...members, ...members];
+  const middleOffset = members.length; // Index of member 0 of Set 2
 
   const [activeExtendedIndex, setActiveExtendedIndex] = useState(middleOffset);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isResettingRef = useRef(false);
 
-  // Real 0..21 index for indicators & active member
-  const currentMemberIndex = ((activeExtendedIndex % committeeMembers.length) + committeeMembers.length) % committeeMembers.length;
-  const currentMember = committeeMembers[currentMemberIndex];
+  // Real index for indicators & active member
+  const currentMemberIndex =
+    members.length > 0
+      ? ((activeExtendedIndex % members.length) + members.length) % members.length
+      : 0;
+  const currentMember = members[currentMemberIndex];
 
   const scrollToSlide = useCallback((targetIndex: number, smooth: boolean = true) => {
     const container = scrollContainerRef.current;
@@ -177,7 +199,7 @@ export default function ExecutiveCommittee() {
       {/* 1. Centered Section Header */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-black text-white font-mono text-[10px] sm:text-xs uppercase tracking-widest mb-3.5 mx-auto">
-          <Users className="size-3.5 text-amber-400" />
+          <Users className="size-3.5 text-cyan-400" />
           <span>LEADERSHIP</span>
         </div>
         
@@ -206,7 +228,7 @@ export default function ExecutiveCommittee() {
       >
         {extendedMembers.map((member, extIdx) => {
           const isSelected = activeExtendedIndex === extIdx;
-          const isPresident = member.id === "faria-anowara-adhora";
+          const isPresident = member.role.trim().toLowerCase() === "president";
 
           return (
             <div
@@ -243,7 +265,7 @@ export default function ExecutiveCommittee() {
                   <div className="flex items-center gap-2">
                     <span className={`font-mono text-[10px] sm:text-xs uppercase px-2.5 sm:px-3 py-1 font-bold backdrop-blur-md border ${
                       isPresident
-                        ? "bg-amber-400 text-black border-amber-300 shadow-md flex items-center gap-1.5"
+                        ? "bg-cyan-400 text-black border-cyan-300 shadow-md flex items-center gap-1.5"
                         : "bg-black/90 text-white border-zinc-700"
                     }`}>
                       {isPresident && <Crown className="size-3.5 fill-black" />}
@@ -255,8 +277,8 @@ export default function ExecutiveCommittee() {
                   </div>
 
                   <span className="font-mono text-[10px] sm:text-xs text-white/90 bg-black/80 px-2.5 py-1 border border-zinc-700 backdrop-blur-md flex items-center gap-1.5">
-                    <Activity className="size-3 text-amber-400 animate-pulse" />
-                    <span>0{((extIdx % committeeMembers.length) + 1)} / {committeeMembers.length}</span>
+                    <Activity className="size-3 text-cyan-400 animate-pulse" />
+                    <span>{String((extIdx % members.length) + 1).padStart(2, "0")} / {members.length}</span>
                   </span>
                 </div>
 
@@ -264,7 +286,7 @@ export default function ExecutiveCommittee() {
                 <div className="relative z-10 pt-6 sm:pt-10 flex flex-col items-center text-center">
                   {/* Role & Org Pill (Centered) */}
                   <div className="flex flex-wrap items-center justify-center gap-2 mb-2 text-center mx-auto">
-                    <span className="font-mono text-[10px] sm:text-xs text-amber-400 font-bold uppercase tracking-widest drop-shadow">
+                    <span className="font-mono text-[10px] sm:text-xs text-cyan-300 font-bold uppercase tracking-widest drop-shadow">
                       ASRRO EXECUTIVE COMMITTEE
                     </span>
                     <span className="text-zinc-400 font-mono text-xs">•</span>
@@ -279,9 +301,11 @@ export default function ExecutiveCommittee() {
                   </h3>
 
                   {/* Department Subtitle (Centered) */}
-                  <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm md:text-base text-zinc-100 font-sans leading-relaxed max-w-xl mx-auto text-center drop-shadow">
-                    Department of {member.department}
-                  </p>
+                  {member.department && (
+                    <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm md:text-base text-zinc-100 font-sans leading-relaxed max-w-xl mx-auto text-center drop-shadow">
+                      Department of {member.department}
+                    </p>
+                  )}
 
                   {/* Integrated Telemetry Specs Strip (Centered Grid) */}
                   <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-white/20 flex justify-center items-center font-mono w-full mx-auto">
@@ -289,7 +313,7 @@ export default function ExecutiveCommittee() {
                       <span className="text-[9px] sm:text-[10px] uppercase text-zinc-400 block font-semibold tracking-wider">
                         DESIGNATION
                       </span>
-                      <span className="text-xs sm:text-sm font-black text-amber-400 block mt-0.5 leading-snug whitespace-normal text-center">
+                      <span className="text-xs sm:text-sm font-black text-cyan-300 block mt-0.5 leading-snug whitespace-normal text-center">
                         {member.role}
                       </span>
                     </div>
@@ -329,7 +353,7 @@ export default function ExecutiveCommittee() {
                         e.stopPropagation();
                         setActiveMedia(member);
                       }}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-amber-400 text-black font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-lg cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-cyan-400 text-black font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-lg cursor-pointer"
                     >
                       <Maximize2 className="size-3.5" />
                       <span>Spotlight</span>
@@ -342,7 +366,7 @@ export default function ExecutiveCommittee() {
                       }}
                       className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-black/80 border border-zinc-700 text-zinc-300 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hover:text-white hover:border-zinc-500 transition-colors cursor-pointer"
                     >
-                      <Crown className="size-3 text-amber-400" />
+                      <Crown className="size-3 text-cyan-400" />
                       <span>President Spotlight</span>
                     </button> */}
                   </div>
@@ -379,7 +403,7 @@ export default function ExecutiveCommittee() {
 
           <button
             onClick={handleNext}
-            className="size-9 sm:size-10 flex items-center justify-center border-2 border-black bg-black text-white hover:bg-amber-500 hover:text-black transition-colors cursor-pointer shadow-xs"
+            className="size-9 sm:size-10 flex items-center justify-center border-2 border-black bg-black text-white hover:bg-cyan-400 hover:text-black transition-colors cursor-pointer shadow-xs"
             aria-label="Next Committee Member"
           >
             <ArrowRight className="size-4" />
@@ -404,7 +428,7 @@ export default function ExecutiveCommittee() {
             {/* Modal Header */}
             <div className="flex items-center justify-between p-3.5 sm:p-4 bg-zinc-900 border-b border-zinc-800 text-xs font-mono">
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 bg-amber-400 text-black font-bold uppercase text-[10px]">
+                <span className="px-2 py-0.5 bg-cyan-400 text-black font-bold uppercase text-[10px]">
                   EXECUTIVE COMMITTEE 2026–2027
                 </span>
                 <span className="text-white font-bold truncate max-w-xs sm:max-w-md">
@@ -433,11 +457,13 @@ export default function ExecutiveCommittee() {
             <div className="p-3.5 sm:p-4 bg-zinc-900 border-t border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-sans">
               <div className="flex items-center gap-3">
                 <span className="font-heading font-black text-base text-white uppercase">{activeMedia.name}</span>
-                <span className="px-2 py-0.5 bg-zinc-800 text-amber-400 font-mono text-[10px] font-bold uppercase">{activeMedia.role}</span>
+                <span className="px-2 py-0.5 bg-zinc-800 text-cyan-300 font-mono text-[10px] font-bold uppercase">{activeMedia.role}</span>
               </div>
-              <span className="text-[11px] font-mono text-zinc-400">
-                Department of {activeMedia.department}
-              </span>
+              {activeMedia.department && (
+                <span className="text-[11px] font-mono text-zinc-400">
+                  Department of {activeMedia.department}
+                </span>
+              )}
             </div>
           </div>
         </div>

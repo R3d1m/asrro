@@ -1,66 +1,30 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-display: var(--font-display), var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #09090b;
-  --accent-cyan: #0284c7;
-  --accent-cyan-light: #38bdf8;
-  --accent-amber: #d97706;
-  --accent-amber-light: #fbbf24;
+  --surface: #f8fafc;
+  --border: #e4e4e7;
+  --accent-cyan: #0891b2;
+  --accent-cyan-light: #22d3ee;
+  --accent-cobalt: #1e3a5f;
 }
 
 body {
-  background-color: #ffffff;
-  color: #09090b;
+  background-color: var(--background);
+  color: var(--foreground);
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Bold Architectural Technical Grid */
-.technical-grid {
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.technical-subgrid {
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-/* Precision Crosshair Corner Accents */
-.sharp-corner-reticles {
-  position: relative;
-}
-.sharp-corner-reticles::before {
-  content: "+";
-  position: absolute;
-  top: -9px;
-  left: -9px;
-  font-family: monospace;
-  font-size: 14px;
-  line-height: 1;
-  color: #09090b;
-  pointer-events: none;
-  z-index: 10;
-}
-.sharp-corner-reticles::after {
-  content: "+";
-  position: absolute;
-  bottom: -9px;
-  right: -9px;
-  font-family: monospace;
-  font-size: 14px;
-  line-height: 1;
-  color: #09090b;
-  pointer-events: none;
-  z-index: 10;
-}
-
-/* High-Contrast Bold Selection */
+/* High-Contrast Selection */
 ::selection {
   background: #09090b;
   color: #ffffff;
@@ -80,13 +44,13 @@ body {
 .animate-marquee-left {
   display: flex;
   width: max-content;
-  animation: marquee-left 35s linear infinite;
+  animation: marquee-left 38s linear infinite;
 }
 
 .animate-marquee-right {
   display: flex;
   width: max-content;
-  animation: marquee-right 35s linear infinite;
+  animation: marquee-right 38s linear infinite;
 }
 
 .animate-marquee-left:hover,
@@ -94,17 +58,28 @@ body {
   animation-play-state: paused;
 }
 
-/* Custom Minimalist Architectural Scrollbar */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
+  }
+}
+
+/* Custom Minimalist Scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #f4f4f5;
 }
 ::-webkit-scrollbar-thumb {
-  background: #18181b;
+  background: #27272a;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #0284c7;
+  background: #06b6d4;
 }

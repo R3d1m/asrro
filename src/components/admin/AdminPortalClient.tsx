@@ -28,8 +28,14 @@ import {
   Mail,
   RefreshCw,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  Rocket,
+  UserCog,
+  Trophy
 } from "lucide-react";
+import AdminProjectsTab from "@/components/admin/AdminProjectsTab";
+import AdminCommitteeTab from "@/components/admin/AdminCommitteeTab";
+import AdminAchievementsTab from "@/components/admin/AdminAchievementsTab";
 
 interface Application {
   id: number;
@@ -80,7 +86,7 @@ interface EventItem {
 export default function AdminPortalClient() {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [authChecking, setAuthChecking] = useState(true);
-  const [activeTab, setActiveTab] = useState<"applications" | "news" | "events">("applications");
+  const [activeTab, setActiveTab] = useState<"applications" | "news" | "events" | "projects" | "committee" | "achievements">("applications");
 
   // Auth form states
   const [isRegistering, setIsRegistering] = useState(false);
@@ -545,10 +551,10 @@ CUET`,
 
   if (authChecking) {
     return (
-      <div className="min-h-screen bg-[#030712] text-white flex items-center justify-center font-mono text-xs">
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center text-sm font-sans">
         <div className="flex items-center gap-3">
-          <Clock className="size-4 animate-spin text-amber-400" />
-          <span>Verifying Committee Security Tokens...</span>
+          <Clock className="size-4 animate-spin text-cyan-300" />
+          <span>Verifying session...</span>
         </div>
       </div>
     );
@@ -557,91 +563,92 @@ CUET`,
   // Not logged in -> Show Committee Login & Registration Gate
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#030712] text-white flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-[#070c18] border-2 border-amber-400 p-8 shadow-2xl relative">
-          <div className="flex items-center justify-between pb-4 mb-6 border-b border-white/10">
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center p-4 font-sans">
+        <div className="max-w-md w-full bg-zinc-900 border border-zinc-800 rounded-xl p-8 shadow-2xl">
+          <div className="flex items-center justify-between pb-4 mb-6 border-b border-zinc-800">
             <div className="flex items-center gap-2">
-              <Shield className="size-5 text-amber-400" />
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-amber-400">
-                COMMITTEE GATEWAY
+              <Shield className="size-4 text-cyan-300" />
+              <span className="text-xs font-semibold text-cyan-300">
+                ASRRO Admin
               </span>
             </div>
-            <Link href="/" className="text-zinc-500 hover:text-white text-xs font-mono">
-              ← Portal
+            <Link href="/" className="text-zinc-400 hover:text-white text-xs transition-colors">
+              ← Back to Portal
             </Link>
           </div>
 
-          <h2 className="font-heading text-2xl font-black uppercase text-white mb-2">
-            {isRegistering ? "Executive Member Signup" : "Committee Terminal"}
+          <h2 className="font-heading text-2xl font-bold text-white mb-1.5">
+            {isRegistering ? "Create Committee Account" : "Sign in to Admin"}
           </h2>
-          <p className="text-xs text-zinc-400 font-sans mb-6">
-            Authorized portal for ASRRO Executive Committee members to manage recruitment admissions, press news, and events.
+          <p className="text-sm text-zinc-400 mb-6">
+            Manage recruitment applications, press releases, events, and projects.
           </p>
 
           {authError && (
-            <div className="mb-4 p-3 bg-red-950 border border-red-500/50 text-red-200 text-xs font-mono">
+            <div className="mb-4 p-3 bg-red-950/60 border border-red-500/40 rounded-md text-red-200 text-xs">
               {authError}
             </div>
           )}
 
-          <form onSubmit={isRegistering ? handleRegister : handleLogin} className="space-y-4 font-mono text-xs">
+          <form onSubmit={isRegistering ? handleRegister : handleLogin} className="space-y-4 text-sm">
             {isRegistering && (
               <div>
-                <label className="block text-zinc-400 uppercase mb-1">Full Name</label>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">Full Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Faria Anowara Adhora"
                   value={authName}
                   onChange={(e) => setAuthName(e.target.value)}
-                  className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-md text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-300"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-zinc-400 uppercase mb-1">Email Address</label>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Email Address</label>
               <input
                 type="email"
                 required
                 placeholder="committee@asrrocuetbd.org"
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
-                className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                className="w-full px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-md text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-300"
               />
             </div>
 
             <div>
-              <label className="block text-zinc-400 uppercase mb-1">Password</label>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Password</label>
               <input
                 type="password"
                 required
                 placeholder="••••••••"
                 value={authPassword}
                 onChange={(e) => setAuthPassword(e.target.value)}
-                className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                className="w-full px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-md text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-300"
               />
             </div>
 
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full py-2.5 bg-amber-400 hover:bg-white text-black font-black uppercase tracking-wider transition-colors cursor-pointer mt-2 disabled:opacity-50"
+              className="w-full py-2.5 bg-cyan-400 hover:bg-cyan-300 text-zinc-950 font-semibold rounded-md transition-colors cursor-pointer mt-2 disabled:opacity-50"
             >
-              {authLoading ? "Authenticating..." : isRegistering ? "Create Committee Account" : "Access Terminal"}
+              {authLoading ? "Authenticating..." : isRegistering ? "Create Account" : "Sign In"}
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-white/10 text-center font-mono text-xs">
+          <div className="mt-6 pt-4 border-t border-zinc-800 text-center text-xs">
             <button
+              type="button"
               onClick={() => {
                 setIsRegistering(!isRegistering);
                 setAuthError("");
               }}
-              className="text-zinc-400 hover:text-amber-400 transition-colors"
+              className="text-zinc-400 hover:text-cyan-300 transition-colors cursor-pointer"
             >
               {isRegistering
-                ? "Already have committee credentials? Sign In"
+                ? "Already have an account? Sign in"
                 : "First-time committee member? Register here"}
             </button>
           </div>
@@ -652,42 +659,44 @@ CUET`,
 
   // Logged in Committee Dashboard
   return (
-    <div className="min-h-screen bg-[#030712] text-white selection:bg-amber-400 selection:text-black">
-      {/* Top Telemetry Control Bar */}
-      <header className="border-b border-white/10 bg-[#060a14] px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-40">
+    <div className="min-h-screen bg-zinc-950 text-white font-sans selection:bg-cyan-300 selection:text-zinc-950">
+      {/* Top Bar */}
+      <header className="border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-md px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="size-8 bg-amber-400 text-black font-black flex items-center justify-center font-mono text-xs">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="size-8 rounded-md bg-cyan-400 text-zinc-950 font-bold flex items-center justify-center font-mono text-xs">
               EC
             </div>
-            <span className="font-heading font-black text-lg text-white">ASRRO TERMINAL</span>
+            <span className="font-heading font-bold text-base sm:text-lg text-white">ASRRO Admin</span>
           </Link>
 
-          <span className="hidden sm:inline font-mono text-[10px] bg-white/10 text-amber-400 px-2 py-0.5 border border-white/20 uppercase font-bold">
+          <span className="hidden sm:inline font-mono text-[11px] bg-zinc-900 text-cyan-300 px-2 py-0.5 border border-zinc-800 rounded-md capitalize">
             {currentUser.role}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 font-mono text-xs">
+        <div className="flex items-center gap-3 text-xs">
           <button
+            type="button"
             onClick={handleTestSmtp}
-            className="px-3 py-1.5 bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer text-xs"
+            className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer"
             title="Verify Gmail SMTP connection status"
           >
-            <Mail className="size-3" />
+            <Mail className="size-3.5 text-cyan-300" />
             <span className="hidden md:inline">Test SMTP</span>
           </button>
 
           <div className="text-right hidden sm:block">
-            <span className="text-white font-bold block">{currentUser.name}</span>
-            <span className="text-[10px] text-zinc-400 block">{currentUser.email}</span>
+            <span className="text-white font-semibold block">{currentUser.name}</span>
+            <span className="text-[11px] text-zinc-400 font-mono block">{currentUser.email}</span>
           </div>
 
           <button
+            type="button"
             onClick={handleLogout}
-            className="px-3 py-1.5 bg-white/10 hover:bg-red-900/60 border border-white/20 hover:border-red-500 text-zinc-300 hover:text-red-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 bg-zinc-900 hover:bg-red-950/60 border border-zinc-800 hover:border-red-500/50 text-zinc-300 hover:text-red-200 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <LogOut className="size-3" />
+            <LogOut className="size-3.5" />
             <span>Sign Out</span>
           </button>
         </div>
@@ -696,68 +705,110 @@ CUET`,
       {/* Main Dashboard Workspace */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
         {/* Metric Counters */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8 font-mono">
-          <div className="p-4 bg-white/5 border border-white/10">
-            <span className="text-[10px] text-zinc-400 uppercase block font-semibold">APPLICATIONS</span>
-            <span className="text-2xl font-black text-amber-400 block mt-1">{applications.length}</span>
-            <span className="text-[10px] text-amber-300/80 mt-1 block font-bold">{pendingCount} Pending Review</span>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-lg">
+            <span className="text-xs text-zinc-400 block">Applications</span>
+            <span className="font-heading text-2xl font-bold text-white tabular-nums block mt-1">{applications.length}</span>
+            <span className="text-xs text-cyan-300 mt-1 block">{pendingCount} pending review</span>
           </div>
 
-          <div className="p-4 bg-white/5 border border-white/10">
-            <span className="text-[10px] text-zinc-400 uppercase block font-semibold">APPROVED RECRUITS</span>
-            <span className="text-2xl font-black text-emerald-400 block mt-1">{approvedCount}</span>
-            <span className="text-[10px] text-zinc-500 mt-1 block">Active Onboarding</span>
+          <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-lg">
+            <span className="text-xs text-zinc-400 block">Approved Recruits</span>
+            <span className="font-heading text-2xl font-bold text-emerald-400 tabular-nums block mt-1">{approvedCount}</span>
+            <span className="text-xs text-zinc-500 mt-1 block">Active onboarding</span>
           </div>
 
-          <div className="p-4 bg-white/5 border border-white/10">
-            <span className="text-[10px] text-zinc-400 uppercase block font-semibold">PRESS RELEASES</span>
-            <span className="text-2xl font-black text-white block mt-1">{newsList.length}</span>
-            <span className="text-[10px] text-zinc-500 mt-1 block">Live on Portal</span>
+          <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-lg">
+            <span className="text-xs text-zinc-400 block">Press Releases</span>
+            <span className="font-heading text-2xl font-bold text-white tabular-nums block mt-1">{newsList.length}</span>
+            <span className="text-xs text-zinc-500 mt-1 block">Published on portal</span>
           </div>
 
-          <div className="p-4 bg-white/5 border border-white/10">
-            <span className="text-[10px] text-zinc-400 uppercase block font-semibold">PUBLISHED EVENTS</span>
-            <span className="text-2xl font-black text-cyan-400 block mt-1">{eventsList.length}</span>
-            <span className="text-[10px] text-zinc-500 mt-1 block">Workshops & Launches</span>
+          <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-lg">
+            <span className="text-xs text-zinc-400 block">Events</span>
+            <span className="font-heading text-2xl font-bold text-white tabular-nums block mt-1">{eventsList.length}</span>
+            <span className="text-xs text-zinc-500 mt-1 block">Workshops &amp; launches</span>
           </div>
         </div>
 
         {/* Tab Selector */}
-        <div className="flex border-b border-white/15 mb-8 font-mono text-xs">
+        <div className="flex overflow-x-auto border-b border-zinc-800 mb-8 text-sm gap-1">
           <button
+            type="button"
             onClick={() => setActiveTab("applications")}
-            className={`px-5 py-3 border-b-2 font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2.5 border-b-2 font-medium whitespace-nowrap flex items-center gap-2 cursor-pointer transition-colors ${
               activeTab === "applications"
-                ? "border-amber-400 text-amber-400 bg-white/5"
-                : "border-transparent text-zinc-400 hover:text-white"
+                ? "border-cyan-300 text-white"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <Users className="size-4" />
-            <span>Recruitment Admissions ({applications.length})</span>
+            <span>Admissions ({applications.length})</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("news")}
-            className={`px-5 py-3 border-b-2 font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2.5 border-b-2 font-medium whitespace-nowrap flex items-center gap-2 cursor-pointer transition-colors ${
               activeTab === "news"
-                ? "border-amber-400 text-amber-400 bg-white/5"
-                : "border-transparent text-zinc-400 hover:text-white"
+                ? "border-cyan-300 text-white"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <Newspaper className="size-4" />
-            <span>Press & News CMS ({newsList.length})</span>
+            <span>Press &amp; News ({newsList.length})</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("events")}
-            className={`px-5 py-3 border-b-2 font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2.5 border-b-2 font-medium whitespace-nowrap flex items-center gap-2 cursor-pointer transition-colors ${
               activeTab === "events"
-                ? "border-amber-400 text-amber-400 bg-white/5"
-                : "border-transparent text-zinc-400 hover:text-white"
+                ? "border-cyan-300 text-white"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <Calendar className="size-4" />
-            <span>Events Manager ({eventsList.length})</span>
+            <span>Events ({eventsList.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("projects")}
+            className={`px-4 py-2.5 border-b-2 font-medium whitespace-nowrap flex items-center gap-2 cursor-pointer transition-colors ${
+              activeTab === "projects"
+                ? "border-cyan-300 text-white"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            <Rocket className="size-4" />
+            <span>Projects</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("committee")}
+            className={`px-4 py-2.5 border-b-2 font-medium whitespace-nowrap flex items-center gap-2 cursor-pointer transition-colors ${
+              activeTab === "committee"
+                ? "border-cyan-300 text-white"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            <UserCog className="size-4" />
+            <span>Committee</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("achievements")}
+            className={`px-4 py-2.5 border-b-2 font-medium whitespace-nowrap flex items-center gap-2 cursor-pointer transition-colors ${
+              activeTab === "achievements"
+                ? "border-cyan-300 text-white"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            <Trophy className="size-4" />
+            <span>Achievements</span>
           </button>
         </div>
 
@@ -765,28 +816,28 @@ CUET`,
         {activeTab === "applications" && (
           <div className="space-y-6">
             {/* Filter & Search Bar */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 font-mono text-xs">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 text-xs">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-zinc-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
                 <input
                   type="text"
                   placeholder="Search by student ID, name, subteam..."
                   value={appSearch}
                   onChange={(e) => setAppSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-black border border-white/20 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                  className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-800 rounded-md text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-300"
                 />
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-zinc-400">Status:</span>
+              <div className="flex flex-wrap items-center gap-1.5">
                 {["all", "pending", "approved", "rejected"].map((st) => (
                   <button
                     key={st}
+                    type="button"
                     onClick={() => setAppFilter(st)}
-                    className={`px-2.5 py-1 uppercase text-[11px] font-bold border cursor-pointer ${
+                    className={`px-3 py-1.5 capitalize text-xs font-medium rounded-md border cursor-pointer transition-colors ${
                       appFilter === st
-                        ? "bg-amber-400 text-black border-amber-400"
-                        : "bg-white/5 text-zinc-300 border-white/10 hover:border-white/30"
+                        ? "bg-cyan-400 text-zinc-950 border-cyan-400 font-semibold"
+                        : "bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700"
                     }`}
                   >
                     {st}
@@ -797,43 +848,43 @@ CUET`,
 
             {/* Applications Table */}
             {filteredApps.length === 0 ? (
-              <div className="p-12 text-center border border-white/10 bg-white/5 font-mono text-xs text-zinc-400">
+              <div className="p-12 text-center border border-zinc-800 bg-zinc-900 rounded-lg text-sm text-zinc-400">
                 No recruitment applications found under this filter.
               </div>
             ) : (
-              <div className="border border-white/15 overflow-x-auto bg-[#060b18]">
-                <table className="w-full text-left font-mono text-xs">
-                  <thead className="bg-black/80 border-b border-white/15 text-zinc-400 uppercase text-[10px]">
+              <div className="border border-zinc-800 rounded-lg overflow-x-auto bg-zinc-900">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-zinc-950/60 border-b border-zinc-800 text-zinc-400 font-medium">
                     <tr>
                       <th className="p-3.5">Applicant</th>
                       <th className="p-3.5">Student ID</th>
-                      <th className="p-3.5">Department & Batch</th>
+                      <th className="p-3.5">Department &amp; Batch</th>
                       <th className="p-3.5">Preferred Subteam</th>
                       <th className="p-3.5">Status</th>
                       <th className="p-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/10">
+                  <tbody className="divide-y divide-zinc-800">
                     {filteredApps.map((app) => (
-                      <tr key={app.id} className="hover:bg-white/5 transition-colors">
+                      <tr key={app.id} className="hover:bg-zinc-800/40 transition-colors">
                         <td className="p-3.5">
-                          <span className="text-white font-bold block">{app.full_name}</span>
-                          <span className="text-[10px] text-zinc-400 block">{app.email}</span>
+                          <span className="text-white font-semibold block">{app.full_name}</span>
+                          <span className="text-[11px] font-mono text-zinc-400 block">{app.email}</span>
                         </td>
-                        <td className="p-3.5 text-amber-400 font-bold">{app.student_id}</td>
+                        <td className="p-3.5 font-mono text-cyan-300 font-semibold">{app.student_id}</td>
                         <td className="p-3.5 text-zinc-300">
-                          {app.department} <span className="text-zinc-500">(' {app.batch})</span>
+                          {app.department} <span className="text-zinc-500">(&apos;{app.batch})</span>
                         </td>
                         <td className="p-3.5 text-zinc-200">{app.subteam}</td>
                         <td className="p-3.5">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase ${
+                              className={`inline-block px-2 py-0.5 text-[11px] font-medium rounded-md capitalize ${
                                 app.status === "approved"
-                                  ? "bg-emerald-950 text-emerald-300 border border-emerald-500/50"
+                                  ? "bg-emerald-950/70 text-emerald-300 border border-emerald-500/30"
                                   : app.status === "rejected"
-                                  ? "bg-red-950 text-red-300 border border-red-500/50"
-                                  : "bg-amber-950 text-amber-300 border border-amber-500/50"
+                                  ? "bg-red-950/70 text-red-300 border border-red-500/30"
+                                  : "bg-cyan-950/70 text-cyan-300 border border-cyan-400/30"
                               }`}
                             >
                               {app.status}
@@ -847,10 +898,11 @@ CUET`,
                         </td>
                         <td className="p-3.5 text-right">
                           <button
+                            type="button"
                             onClick={() => openAppModal(app)}
-                            className="px-3 py-1 bg-amber-400 hover:bg-white text-black font-black uppercase text-[10px] transition-colors cursor-pointer inline-flex items-center gap-1"
+                            className="px-3 py-1.5 bg-zinc-800 hover:bg-cyan-400 text-zinc-100 hover:text-zinc-950 font-medium text-xs rounded-md transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <Eye className="size-3" />
+                            <Eye className="size-3.5" />
                             <span>Review</span>
                           </button>
                         </td>
@@ -867,9 +919,9 @@ CUET`,
         {activeTab === "news" && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Create News Form */}
-            <div className="lg:col-span-1 border border-white/15 bg-[#060b18] p-6 h-fit">
-              <h3 className="font-heading text-lg font-black uppercase text-white mb-4 flex items-center gap-2">
-                <Plus className="size-4 text-amber-400" />
+            <div className="lg:col-span-1 border border-zinc-800 bg-zinc-900 rounded-lg p-6 h-fit">
+              <h3 className="font-heading text-base font-bold text-white mb-4 flex items-center gap-2">
+                <Plus className="size-4 text-cyan-300" />
                 <span>Publish Press News</span>
               </h3>
 
@@ -882,7 +934,7 @@ CUET`,
                     placeholder="e.g. ASRRO Genesis-I Achieves Supersonic Apogee"
                     value={newsForm.title}
                     onChange={(e) => setNewsForm({ ...newsForm, title: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                   />
                 </div>
 
@@ -894,7 +946,7 @@ CUET`,
                     placeholder="e.g. The Daily Star / Prothom Alo"
                     value={newsForm.source}
                     onChange={(e) => setNewsForm({ ...newsForm, source: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                   />
                 </div>
 
@@ -906,7 +958,7 @@ CUET`,
                     placeholder="https://thedailystar.net/news/..."
                     value={newsForm.url}
                     onChange={(e) => setNewsForm({ ...newsForm, url: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                   />
                 </div>
 
@@ -918,7 +970,7 @@ CUET`,
                       required
                       value={newsForm.date}
                       onChange={(e) => setNewsForm({ ...newsForm, date: e.target.value })}
-                      className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                     />
                   </div>
 
@@ -927,7 +979,7 @@ CUET`,
                     <select
                       value={newsForm.category}
                       onChange={(e) => setNewsForm({ ...newsForm, category: e.target.value })}
-                      className="w-full px-3 py-2 bg-zinc-900 border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 bg-zinc-900 border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                     >
                       <option value="National Press">National Press</option>
                       <option value="International Recognition">International</option>
@@ -944,7 +996,7 @@ CUET`,
                     placeholder="/images/press/dailystar.jpg"
                     value={newsForm.imageUrl}
                     onChange={(e) => setNewsForm({ ...newsForm, imageUrl: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                   />
                 </div>
 
@@ -956,14 +1008,14 @@ CUET`,
                     placeholder="Summary of the newspaper coverage..."
                     value={newsForm.snippet}
                     onChange={(e) => setNewsForm({ ...newsForm, snippet: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400 font-sans"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300 font-sans"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={creatingNews}
-                  className="w-full py-2.5 bg-amber-400 hover:bg-white text-black font-black uppercase tracking-wider transition-colors cursor-pointer mt-2 disabled:opacity-50"
+                  className="w-full py-2.5 bg-cyan-300 hover:bg-white text-black font-black uppercase tracking-wider transition-colors cursor-pointer mt-2 disabled:opacity-50"
                 >
                   {creatingNews ? "Broadcasting..." : "Publish to Portal"}
                 </button>
@@ -989,7 +1041,7 @@ CUET`,
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 font-mono text-[10px]">
-                          <span className="text-amber-400 font-bold uppercase">{item.source}</span>
+                          <span className="text-cyan-300 font-bold uppercase">{item.source}</span>
                           <span className="text-zinc-500">•</span>
                           <span className="text-zinc-400">{item.date}</span>
                           <span className="px-1.5 py-0.2 bg-white/10 text-zinc-300 border border-white/20">
@@ -1032,7 +1084,7 @@ CUET`,
             {/* Create Event Form */}
             <div className="lg:col-span-1 border border-white/15 bg-[#060b18] p-6 h-fit">
               <h3 className="font-heading text-lg font-black uppercase text-white mb-4 flex items-center gap-2">
-                <Plus className="size-4 text-amber-400" />
+                <Plus className="size-4 text-cyan-300" />
                 <span>Create New Event</span>
               </h3>
 
@@ -1045,7 +1097,7 @@ CUET`,
                     placeholder="e.g. Genesis Sounding Rocket Hot-Fire"
                     value={eventForm.title}
                     onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                   />
                 </div>
 
@@ -1057,7 +1109,7 @@ CUET`,
                       required
                       value={eventForm.date}
                       onChange={(e) => setEventForm({ ...eventForm, date: e.target.value })}
-                      className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                     />
                   </div>
 
@@ -1068,7 +1120,7 @@ CUET`,
                       placeholder="e.g. 03:00 PM BST"
                       value={eventForm.time}
                       onChange={(e) => setEventForm({ ...eventForm, time: e.target.value })}
-                      className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                     />
                   </div>
                 </div>
@@ -1078,7 +1130,7 @@ CUET`,
                   <select
                     value={eventForm.category}
                     onChange={(e) => setEventForm({ ...eventForm, category: e.target.value })}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-zinc-900 border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                   >
                     <option value="Technical Workshop">Technical Workshop</option>
                     <option value="Rocket Launch">Rocket Launch</option>
@@ -1096,7 +1148,7 @@ CUET`,
                     placeholder="e.g. CUET Central Ground / ME Lab"
                     value={eventForm.venue}
                     onChange={(e) => setEventForm({ ...eventForm, venue: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                   />
                 </div>
 
@@ -1107,7 +1159,7 @@ CUET`,
                     placeholder="https://forms.gle/... or internal"
                     value={eventForm.registrationLink}
                     onChange={(e) => setEventForm({ ...eventForm, registrationLink: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300"
                   />
                 </div>
 
@@ -1119,14 +1171,14 @@ CUET`,
                     placeholder="Describe mission scope, eligibility, and equipment..."
                     value={eventForm.description}
                     onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
-                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-amber-400 font-sans"
+                    className="w-full px-3 py-2 bg-black border border-white/20 text-white focus:outline-none focus:border-cyan-300 font-sans"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={creatingEvent}
-                  className="w-full py-2.5 bg-amber-400 hover:bg-white text-black font-black uppercase tracking-wider transition-colors cursor-pointer mt-2 disabled:opacity-50"
+                  className="w-full py-2.5 bg-cyan-300 hover:bg-white text-black font-black uppercase tracking-wider transition-colors cursor-pointer mt-2 disabled:opacity-50"
                 >
                   {creatingEvent ? "Scheduling..." : "Schedule Event"}
                 </button>
@@ -1152,7 +1204,7 @@ CUET`,
                     >
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-                          <span className="px-2 py-0.5 bg-amber-400 text-black font-bold uppercase">
+                          <span className="px-2 py-0.5 bg-cyan-300 text-black font-bold uppercase">
                             {item.category}
                           </span>
                           <span className="text-zinc-300 font-bold">{item.date}</span>
@@ -1169,7 +1221,7 @@ CUET`,
                             href={item.registration_link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-mono text-amber-400 hover:underline pt-1"
+                            className="inline-flex items-center gap-1 text-[11px] font-mono text-cyan-300 hover:underline pt-1"
                           >
                             <span>Registration Portal</span>
                             <ExternalLink className="size-3" />
@@ -1191,21 +1243,32 @@ CUET`,
             </div>
           </div>
         )}
+
+        {/* TAB 4: PROJECTS MANAGER */}
+        {activeTab === "projects" && <AdminProjectsTab />}
+
+        {/* TAB 5: COMMITTEE MANAGER */}
+        {activeTab === "committee" && <AdminCommitteeTab />}
+
+        {/* TAB 6: ACHIEVEMENTS MANAGER */}
+        {activeTab === "achievements" && <AdminAchievementsTab />}
       </div>
 
-      {/* Review Dossier Modal */}
+      {/* Review Modal */}
       {selectedApp && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setSelectedApp(null)}
         >
           <div
-            className="relative max-w-2xl w-full bg-[#070c18] border-2 border-amber-400 p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl"
+            className="relative max-w-2xl w-full bg-zinc-900 border border-zinc-700 rounded-xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
-              <span className="font-mono text-xs text-amber-400 font-bold uppercase">
-                RECRUIT DOSSIER #{selectedApp.id}
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-800 mb-4">
+              <span className="font-mono text-xs text-cyan-300 font-semibold">
+                Application #{selectedApp.id}
               </span>
               <button
                 onClick={() => setSelectedApp(null)}
@@ -1230,7 +1293,7 @@ CUET`,
               </div>
 
               <div className="p-3 bg-white/5 border border-white/10 font-mono text-xs space-y-1">
-                <div><span className="text-zinc-400">Email:</span> <a href={`mailto:${selectedApp.email}`} className="text-amber-400 underline">{selectedApp.email}</a></div>
+                <div><span className="text-zinc-400">Email:</span> <a href={`mailto:${selectedApp.email}`} className="text-cyan-300 underline">{selectedApp.email}</a></div>
                 <div><span className="text-zinc-400">Phone:</span> <a href={`tel:${selectedApp.phone}`} className="text-white">{selectedApp.phone}</a></div>
                 <div><span className="text-zinc-400">Assigned Subteam:</span> <span className="text-white font-bold">{selectedApp.subteam}</span></div>
               </div>
@@ -1304,7 +1367,7 @@ CUET`,
                   placeholder="Optional internal interview notes or committee feedback..."
                   value={reviewNotes}
                   onChange={(e) => setReviewNotes(e.target.value)}
-                  className="w-full px-3 py-2 bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-cyan-300"
                 />
               </div>
 
@@ -1381,7 +1444,7 @@ CUET`,
               <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div className="font-mono text-xs">
                   Current Status:{" "}
-                  <strong className={`uppercase ${selectedApp.status === "approved" ? "text-emerald-400" : selectedApp.status === "rejected" ? "text-red-400" : "text-amber-400"}`}>
+                  <strong className={`uppercase ${selectedApp.status === "approved" ? "text-emerald-400" : selectedApp.status === "rejected" ? "text-red-400" : "text-cyan-300"}`}>
                     {selectedApp.status}
                   </strong>
                 </div>
@@ -1476,7 +1539,7 @@ CUET`,
 
                 {!smtpStatusResult.ok && (
                   <div className="p-3 bg-black/60 border border-white/10 text-zinc-300 text-[11px] space-y-1.5 leading-relaxed">
-                    <strong className="text-amber-400 block uppercase">Troubleshooting Steps:</strong>
+                    <strong className="text-cyan-300 block uppercase">Troubleshooting Steps:</strong>
                     <div>1. Open Google Account &rarr; Security &rarr; App passwords.</div>
                     <div>2. Generate a new 16-character code (e.g. for `ASRRO Vercel`).</div>
                     <div>3. Go to Vercel Project Settings &rarr; Environment Variables.</div>
