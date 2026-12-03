@@ -15,6 +15,7 @@ import {
   GraduationCap
 } from "lucide-react";
 import { committeeMembers, CommitteeMember } from "@/data/committeeData";
+import { ContourLines } from "@/components/contour-lines";
 
 function getMemberPortfolio(role: string): string {
   if (role === "President") return "Executive Governance";
@@ -194,10 +195,11 @@ export default function ExecutiveCommittee() {
   return (
     <section 
       id="committee" 
-      className="pt-8 pb-14 sm:pt-12 sm:pb-20 bg-white border-b border-black scroll-mt-20 overflow-hidden"
+      className="border-b border-black scroll-mt-20"
     >
-      {/* 1. Centered Section Header */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <ContourLines className="bg-white pt-8 pb-14 sm:pt-12 sm:pb-20">
+        {/* 1. Centered Section Header */}
+        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-black text-white font-mono text-[10px] sm:text-xs uppercase tracking-widest mb-3.5 mx-auto">
           <Users className="size-3.5 text-cyan-400" />
           <span>LEADERSHIP</span>
@@ -223,7 +225,7 @@ export default function ExecutiveCommittee() {
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={() => setIsPaused(true)}
         onTouchEnd={() => setIsPaused(false)}
-        className="mt-8 flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar py-3 px-4 sm:px-0"
+        className="relative z-10 mt-8 flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar py-3 px-4 sm:px-0"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {extendedMembers.map((member, extIdx) => {
@@ -263,21 +265,21 @@ export default function ExecutiveCommittee() {
                 {/* Top Corner Telemetry Strip */}
                 <div className="relative z-10 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className={`font-mono text-[10px] sm:text-xs uppercase px-2.5 sm:px-3 py-1 font-bold backdrop-blur-md border ${
+                    {/* <span className={`font-mono text-[10px] sm:text-xs uppercase px-2.5 sm:px-3 py-1 font-bold backdrop-blur-md border ${
                       isPresident
                         ? "bg-cyan-400 text-black border-cyan-300 shadow-md flex items-center gap-1.5"
                         : "bg-black/90 text-white border-zinc-700"
                     }`}>
                       {isPresident && <Crown className="size-3.5 fill-black" />}
                       <span>{member.role}</span>
-                    </span>
+                    </span> */}
                     {/* <span className="font-mono text-[10px] sm:text-[11px] px-2 py-0.5 bg-white/10 text-zinc-200 border border-white/20 backdrop-blur-md">
                       {member.batch}
                     </span> */}
                   </div>
 
                   <span className="font-mono text-[10px] sm:text-xs text-white/90 bg-black/80 px-2.5 py-1 border border-zinc-700 backdrop-blur-md flex items-center gap-1.5">
-                    <Activity className="size-3 text-cyan-400 animate-pulse" />
+                    <Activity className="size-3 text-blue-400 animate-pulse" />
                     <span>{String((extIdx % members.length) + 1).padStart(2, "0")} / {members.length}</span>
                   </span>
                 </div>
@@ -285,7 +287,7 @@ export default function ExecutiveCommittee() {
                 {/* Centered Content: Title, Role, Description, Specs & Gateway */}
                 <div className="relative z-10 pt-6 sm:pt-10 flex flex-col items-center text-center">
                   {/* Role & Org Pill (Centered) */}
-                  <div className="flex flex-wrap items-center justify-center gap-2 mb-2 text-center mx-auto">
+                  {/* <div className="flex flex-wrap items-center justify-center gap-2 mb-2 text-center mx-auto">
                     <span className="font-mono text-[10px] sm:text-xs text-cyan-300 font-bold uppercase tracking-widest drop-shadow">
                       ASRRO EXECUTIVE COMMITTEE
                     </span>
@@ -293,7 +295,7 @@ export default function ExecutiveCommittee() {
                     <span className="font-mono text-[10px] sm:text-xs text-zinc-200 drop-shadow">
                       2026–2027
                     </span>
-                  </div>
+                  </div> */}
 
                   {/* Monumental Name (Centered) */}
                   <h3 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-white drop-shadow-xl text-center">
@@ -310,10 +312,10 @@ export default function ExecutiveCommittee() {
                   {/* Integrated Telemetry Specs Strip (Centered Grid) */}
                   <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-white/20 flex justify-center items-center font-mono w-full mx-auto">
                     <div className="px-4 py-2 sm:px-5 sm:py-2.5 bg-black/75 border border-white/15 backdrop-blur-md text-center inline-flex flex-col items-center justify-center max-w-full">
-                      <span className="text-[9px] sm:text-[10px] uppercase text-zinc-400 block font-semibold tracking-wider">
+                      {/* <span className="text-[9px] sm:text-[10px] uppercase text-zinc-400 block font-semibold tracking-wider">
                         DESIGNATION
-                      </span>
-                      <span className="text-xs sm:text-sm font-black text-cyan-300 block mt-0.5 leading-snug whitespace-normal text-center">
+                      </span> */}
+                      <span className="text-xs sm:text-sm font-black text-blue-400 block mt-0.6 leading-snug whitespace-normal text-center">
                         {member.role}
                       </span>
                     </div>
@@ -347,7 +349,7 @@ export default function ExecutiveCommittee() {
                   </div>
 
                   {/* Direct Action Links (Centered) */}
-                  <div className="mt-4 sm:mt-5 pt-3 border-t border-white/10 w-full flex flex-wrap items-center justify-center gap-3">
+                  {/* <div className="mt-4 sm:mt-5 pt-3 border-t border-white/10 w-full flex flex-wrap items-center justify-center gap-3">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -359,7 +361,7 @@ export default function ExecutiveCommittee() {
                       <span>Spotlight</span>
                     </button>
 
-                    {/* <button
+                    <button
                       onClick={(e) => {
                         e.stopPropagation();
                         scrollToSlide(middleOffset, true);
@@ -368,8 +370,8 @@ export default function ExecutiveCommittee() {
                     >
                       <Crown className="size-3 text-cyan-400" />
                       <span>President Spotlight</span>
-                    </button> */}
-                  </div>
+                    </button>
+                  </div> */}
                 </div>
               </div>
             </div>
@@ -414,6 +416,7 @@ export default function ExecutiveCommittee() {
           0{currentMemberIndex + 1} / {committeeMembers.length} • {currentMember.name} ({currentMember.role})
         </span>
       </div> */}
+      </ContourLines>
 
       {/* 4. Full-Screen Poster Inspection Lightbox Modal */}
       {activeMedia && (

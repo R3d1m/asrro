@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import InteractiveCard from "../ui/InteractiveCard";
 import SmartImage from "../ui/SmartImage";
+import { ContourLines } from "@/components/contour-lines";
 
 export default function MediaPress() {
   const pressItems = [
@@ -36,8 +37,9 @@ export default function MediaPress() {
   ];
 
   return (
-    <section id="press" className="py-16 sm:py-20 px-4 sm:px-8 lg:px-12 bg-zinc-50 border-b border-zinc-200 scroll-mt-20">
-      <div className="max-w-[90rem] mx-auto">
+    <section id="press" className="border-b border-zinc-200 scroll-mt-20">
+      <ContourLines className="bg-zinc-50 py-16 sm:py-20 px-4 sm:px-8 lg:px-12">
+      <div className="relative z-10 max-w-[90rem] mx-auto">
         <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-14">
           <h2 className="font-heading text-3xl sm:text-5xl font-bold text-zinc-950 tracking-tight">
             In The Headlines
@@ -112,6 +114,7 @@ export default function MediaPress() {
           </Link>
         </div>
       </div>
+      </ContourLines>
     </section>
   );
 }

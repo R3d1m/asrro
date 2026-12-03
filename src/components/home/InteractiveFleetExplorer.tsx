@@ -14,6 +14,7 @@ import {
   ArrowRight
 } from "lucide-react";
 import SmartImage from "../ui/SmartImage";
+import { ContourLines } from "@/components/contour-lines";
 
 export default function InteractiveFleetExplorer() {
   const fleet = [
@@ -22,7 +23,7 @@ export default function InteractiveFleetExplorer() {
       slug: "starlap",
       index: "01",
       code: "AERO-RK-01",
-      title: "STARLAP Genesis-I",
+      title: "STARLAP",
       category: "Aerospace, Rocketry & Solid Propulsion",
       subdomain: "starlap.asrrocuetbd.org",
       status: "FLAGSHIP ROCKETRY PROGRAM",
@@ -39,12 +40,12 @@ export default function InteractiveFleetExplorer() {
       icon: Rocket,
     },
     {
-      id: "project-cuas-uav",
-      slug: "cuas-uav",
+      id: "project-cuasc-uav",
+      slug: "cuasc-uav",
       index: "02",
-      code: "AERO-CUAS-02",
-      title: "ASRRO C-UAS UAV Team",
-      category: "Counter-UAS & Autonomous Aerial Systems",
+      code: "AERO-CUASC-02",
+      title: "ASRRO C-UASC UAV Team",
+      category: "Autonomous Aerial Systems",
       subdomain: "cuas.asrrocuetbd.org",
       status: "ACTIVE R&D / COMPETITION",
       localImage: "/images/projects/cuas-drone.jpg",
@@ -68,7 +69,7 @@ export default function InteractiveFleetExplorer() {
       category: "UAV & Edge AI Geospatial Engineering",
       subdomain: "canal.asrrocuetbd.org",
       status: "PROTOTYPE / TESTING",
-      localImage: "/images/projects/canal-drone.jpg",
+      localImage: "/images/projects/asrro_drone.jpeg",
       fallbackImage: "https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=1200&q=80",
       description: "Autonomous drone surveying linear infrastructure, reconstructing 3D terrain models via SfM photogrammetry, and calculating excavation progress with onboard Edge AI.",
       specs: [
@@ -240,12 +241,13 @@ export default function InteractiveFleetExplorer() {
   };
 
   return (
-    <section 
-      id="fleet" 
-      className="pt-8 pb-14 sm:pt-12 sm:pb-20 bg-white border-b border-black scroll-mt-20 overflow-hidden"
+    <section
+      id="fleet"
+      className="border-b border-black scroll-mt-20"
     >
-      {/* 1. Centered Section Header */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <ContourLines className="bg-white pt-8 pb-14 sm:pt-12 sm:pb-20">
+        {/* 1. Centered Section Header */}
+        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-black text-white font-mono text-[10px] sm:text-xs uppercase tracking-widest mb-3.5 mx-auto">
           <Layers className="size-3.5 text-sky-400" />
           <span>Works</span>
@@ -271,7 +273,7 @@ export default function InteractiveFleetExplorer() {
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={() => setIsPaused(true)}
         onTouchEnd={() => setIsPaused(false)}
-        className="mt-8 flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar py-3 px-4 sm:px-0"
+        className="relative z-10 mt-8 flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar py-3 px-4 sm:px-0"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {extendedFleet.map((project, extIdx) => {
@@ -309,19 +311,19 @@ export default function InteractiveFleetExplorer() {
 
                 {/* Top Corner Telemetry Strip */}
                 <div className="relative z-10 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  {/* <div className="flex items-center gap-2">
                     <span className="font-mono text-[10px] sm:text-xs uppercase px-2.5 sm:px-3 py-1 bg-black/90 text-white border border-zinc-700 font-bold backdrop-blur-md">
                       {project.status}
                     </span>
                     <span className="font-mono text-[10px] sm:text-[11px] px-2 py-0.5 bg-white/10 text-zinc-200 border border-white/20 backdrop-blur-md">
                       {project.code}
                     </span>
-                  </div>
+                  </div> */}
 
-                  <span className="font-mono text-[10px] sm:text-xs text-white/90 bg-black/80 px-2.5 py-1 border border-zinc-700 backdrop-blur-md flex items-center gap-1.5">
+                  {/* <span className="font-mono text-[10px] sm:text-xs text-white/90 bg-black/80 px-2.5 py-1 border border-zinc-700 backdrop-blur-md flex items-center gap-1.5">
                     <Activity className="size-3 text-sky-400 animate-pulse" />
                     <span>0{((extIdx % fleet.length) + 1)} / 0{fleet.length}</span>
-                  </span>
+                  </span> */}
                 </div>
 
                 {/* Centered Content: Title, Description, Specs & Gateway */}
@@ -331,10 +333,10 @@ export default function InteractiveFleetExplorer() {
                     <span className="font-mono text-[10px] sm:text-xs text-cyan-300 font-bold uppercase tracking-widest drop-shadow">
                       {project.category}
                     </span>
-                    <span className="text-zinc-400 font-mono text-xs">•</span>
+                    {/* <span className="text-zinc-400 font-mono text-xs">•</span>
                     <span className="font-mono text-[10px] sm:text-xs text-zinc-200 drop-shadow">
                       {project.subdomain}
-                    </span>
+                    </span> */}
                   </div>
 
                   {/* Monumental Headline (Centered) */}
@@ -343,12 +345,12 @@ export default function InteractiveFleetExplorer() {
                   </h3>
 
                   {/* Description (Centered) */}
-                  <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm md:text-base text-zinc-100 font-sans leading-relaxed max-w-xl mx-auto text-center line-clamp-3 sm:line-clamp-none drop-shadow">
+                  {/* <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm md:text-base text-zinc-100 font-sans leading-relaxed max-w-xl mx-auto text-center line-clamp-3 sm:line-clamp-none drop-shadow">
                     {project.description}
-                  </p>
+                  </p> */}
 
                   {/* Integrated Telemetry Specs Strip (Centered Grid) */}
-                  <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono w-full max-w-2xl mx-auto">
+                  {/* <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono w-full max-w-2xl mx-auto">
                     {project.specs.map((item, sIdx) => (
                       <div key={sIdx} className="p-2 sm:p-2.5 bg-black/70 border border-white/15 backdrop-blur-md text-center">
                         <span className="text-[9px] sm:text-[10px] uppercase text-zinc-400 block font-semibold truncate">
@@ -359,7 +361,7 @@ export default function InteractiveFleetExplorer() {
                         </span>
                       </div>
                     ))}
-                  </div>
+                  </div> */}
 
                   {/* Direct Action Links (Centered) */}
                   <div className="mt-4 sm:mt-5 pt-3 border-t border-white/10 w-full flex flex-wrap items-center justify-center gap-3">
@@ -367,11 +369,11 @@ export default function InteractiveFleetExplorer() {
                       href={`/projects/${project.slug}`}
                       className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-cyan-400 text-black font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-lg cursor-pointer"
                     >
-                      <span>Explore Project & Subteams</span>
+                      <span>Explore</span>
                       <ArrowRight className="size-3.5" />
                     </Link>
 
-                    <a
+                    {/* <a
                       href={project.subdomain.startsWith("http") ? project.subdomain : `https://${project.subdomain}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -379,7 +381,7 @@ export default function InteractiveFleetExplorer() {
                     >
                       <span>Live Portal</span>
                       <ArrowUpRight className="size-3" />
-                    </a>
+                    </a> */}
                   </div>
                 </div>
               </div>
@@ -389,7 +391,7 @@ export default function InteractiveFleetExplorer() {
       </div>
 
       {/* 3. Bottom Centered Navigation & Progress Tracker */}
-      <div className="max-w-4xl mx-auto px-4 mt-6 flex flex-col sm:flex-row items-center justify-center gap-4 font-mono text-xs text-zinc-600">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 mt-6 flex flex-col sm:flex-row items-center justify-center gap-4 font-mono text-xs text-zinc-600">
         <div className="flex items-center gap-3">
           {/* Previous Arrow Button */}
           <button
@@ -428,6 +430,7 @@ export default function InteractiveFleetExplorer() {
           0{currentProjectIndex + 1} / 0{fleet.length} • {fleet[currentProjectIndex].title}
         </span> */}
       </div>
+      </ContourLines>
     </section>
   );
 }

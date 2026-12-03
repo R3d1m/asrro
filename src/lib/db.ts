@@ -10,6 +10,7 @@ import {
   defaultAchievements,
   defaultAchievementsSection,
 } from "@/data/achievementsData";
+import { defaultPressNews, PressNewsItem } from "@/data/pressData";
 
 export type ProjectThemeColor = "amber" | "emerald" | "cyan" | "sky" | "blue";
 
@@ -270,6 +271,40 @@ export async function initDb(): Promise<boolean> {
       ]
     );
 
+    const pressSeedRows = await query<{ key: string }>(
+      `SELECT key FROM site_settings WHERE key = $1 LIMIT 1`,
+      ["press_news_seeded"]
+    );
+    if (pressSeedRows.length === 0) {
+      const existingPress = await query<{ count: string }>(
+        `SELECT COUNT(*) as count FROM press_news`
+      );
+      if (existingPress.length > 0 && parseInt(existingPress[0].count, 10) === 0) {
+        for (const item of defaultPressNews) {
+          await query(
+            `INSERT INTO press_news (title, source, url, date, snippet, image_url, category, created_by)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+            [
+              item.title,
+              item.source,
+              item.url,
+              item.date,
+              item.snippet,
+              item.imageUrl,
+              item.category,
+              "System Seed",
+            ]
+          );
+        }
+      }
+      await query(
+        `INSERT INTO site_settings (key, value)
+         VALUES ($1, $2::jsonb)
+         ON CONFLICT (key) DO NOTHING`,
+        ["press_news_seeded", JSON.stringify({ seeded: true })]
+      );
+    }
+
     // 7. Executive Committee Members table
     await query(`
       CREATE TABLE IF NOT EXISTS committee_members (
@@ -455,5 +490,46 @@ export async function getAchievementsSectionFromDb(): Promise<AchievementsSectio
   } catch (err) {
     console.error("Failed to fetch achievements from DB, falling back to static data:", err);
     return defaultAchievementsSection;
+  }
+}
+
+export async function getPressNewsFromDb(): Promise<PressNewsItem[]> {
+  if (!isDbConfigured()) {
+    return defaultPressNews;
+  }
+  try {
+    await initDb();
+    const rows = await query<{
+      id: number;
+      title: string;
+      source: string;
+      url: string;
+      date: string;
+      snippet: string;
+      image_url: string | null;
+      category: string | null;
+    }>(
+      `SELECT id, title, source, url, date, snippet, image_url, category
+       FROM press_news
+       ORDER BY id DESC`
+    );
+
+    if (rows.length === 0) {
+      return [];
+    }
+
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      source: row.source,
+      url: row.url,
+      date: row.date,
+      snippet: row.snippet,
+      imageUrl: row.image_url || "",
+      category: row.category || "National Press",
+    }));
+  } catch (err) {
+    console.error("Failed to fetch press news from DB, falling back to static data:", err);
+    return defaultPressNews;
   }
 }

@@ -100,7 +100,7 @@ export default function Navbar() {
 
         {/* Action CTAs */}
         <div className="hidden sm:flex items-center gap-2.5">
-          <Link
+          {/* <Link
             href="/alumni"
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
               pathname.startsWith("/alumni")
@@ -112,7 +112,7 @@ export default function Navbar() {
           >
             <GraduationCap className="size-3.5" aria-hidden="true" />
             <span>Alumni</span>
-          </Link>
+          </Link> */}
 
           <Link
             href="/join"

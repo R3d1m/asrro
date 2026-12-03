@@ -31,11 +31,11 @@ export default async function HomePage() {
         <HeroSection />
         <KineticMarquee items={marqueeAccolades} direction="left" />
         <InteractiveFleetExplorer />
-        <AchievementsSection
+        {/* <AchievementsSection
           heading={achievementsSection.heading}
           subtitle={achievementsSection.subtitle}
           items={achievementsSection.items}
-        />
+        /> */}
         <ExecutiveCommittee />
         <MediaPress />
       </main>

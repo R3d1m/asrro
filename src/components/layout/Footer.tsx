@@ -116,8 +116,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#press" className="hover:text-zinc-950 transition-colors block">
-                  News &amp; Press
+                <Link href="/news" className="hover:text-zinc-950 transition-colors block">
+                  Press Archive
                 </Link>
               </li>
               <li>

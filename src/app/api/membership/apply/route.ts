@@ -10,7 +10,6 @@ export async function POST(request: Request) {
       fullName,
       studentId,
       department,
-      batch,
       email,
       phone,
       subteam,
@@ -18,9 +17,19 @@ export async function POST(request: Request) {
       motivation = "",
     } = body;
 
-    if (!fullName || !studentId || !department || !batch || !email || !phone || !subteam) {
+    const trimmedStudentId = typeof studentId === "string" ? studentId.trim() : "";
+    const derivedBatch = trimmedStudentId.replace(/\D/g, "").slice(0, 2);
+
+    if (!fullName || !trimmedStudentId || !department || !email || !phone || !subteam) {
       return NextResponse.json(
         { error: "Please provide all required fields." },
+        { status: 400 }
+      );
+    }
+
+    if (derivedBatch.length < 2) {
+      return NextResponse.json(
+        { error: "Student ID must include your 2-digit batch (e.g. 2104001)." },
         { status: 400 }
       );
     }
@@ -32,9 +41,9 @@ export async function POST(request: Request) {
        RETURNING id`,
       [
         fullName.trim(),
-        studentId.trim(),
+        trimmedStudentId,
         department.trim(),
-        batch.trim(),
+        derivedBatch,
         email.trim().toLowerCase(),
         phone.trim(),
         subteam.trim(),
@@ -51,9 +60,9 @@ export async function POST(request: Request) {
       emailResult = await sendMembershipConfirmationEmail({
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
-        studentId: studentId.trim(),
+        studentId: trimmedStudentId,
         department: department.trim(),
-        batch: batch.trim(),
+        batch: derivedBatch,
         subteam: subteam.trim(),
       });
 
@@ -68,22 +77,26 @@ export async function POST(request: Request) {
           [emailResult.message.slice(0, 140), applicationId]
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Email dispatch caught error:", err);
-      emailResult = { success: false, message: err?.message || "Email dispatch failed" };
+      const message = err instanceof Error ? err.message : "Email dispatch failed";
+      emailResult = { success: false, message };
     }
 
     return NextResponse.json({
       success: true,
       applicationId,
+      batch: derivedBatch,
       emailSent: emailResult.success,
       emailMessage: emailResult.message,
       message: "Membership application successfully submitted!",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Membership Application Error:", error);
+    const message =
+      error instanceof Error ? error.message : "Internal server error submitting application.";
     return NextResponse.json(
-      { error: error?.message || "Internal server error submitting application." },
+      { error: message },
       { status: 500 }
     );
   }
